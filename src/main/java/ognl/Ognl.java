@@ -250,6 +250,23 @@ public abstract class Ognl {
     /**
      * Creates and returns a new standard naming context for evaluating an OGNL expression.
      *
+     * @param root          The root of the object graph.
+     * @param memberAccess  Java security handling object to determine semantics for accessing normally private/protected
+     *                      methods / fields.
+     * @param classResolver The resolver used to instantiate {@link Class} instances referenced in the expression.
+     * @param converter     Converter used to convert return types of an expression in to their desired types.
+     * @param nodeGuard     The guard that decides which nodes an expression evaluated in the new context may
+     *                      contain, or null for none.
+     * @return a new {@link OgnlContext} with the keys <CODE>root</CODE> and <CODE>context</CODE> set
+     * appropriately
+     */
+    public static OgnlContext createDefaultContext(Object root, MemberAccess memberAccess, ClassResolver classResolver, TypeConverter converter, NodeGuard nodeGuard) {
+        return addDefaultContext(root, memberAccess, classResolver, converter, null, nodeGuard);
+    }
+
+    /**
+     * Creates and returns a new standard naming context for evaluating an OGNL expression.
+     *
      * @param root         The root of the object graph.
      * @param memberAccess Java security handling object to determine semantics for accessing normally private/protected
      *                     methods / fields.
@@ -316,7 +333,24 @@ public abstract class Ognl {
      * appropriately
      */
     public static OgnlContext addDefaultContext(Object root, MemberAccess memberAccess, ClassResolver classResolver, TypeConverter converter, OgnlContext initialContext) {
-        OgnlContext result = new OgnlContext(memberAccess, classResolver, converter, initialContext);
+        return addDefaultContext(root, memberAccess, classResolver, converter, initialContext, null);
+    }
+
+    /**
+     * Appends the standard naming context for evaluating an OGNL expression into the context given so that
+     * cached maps can be used as a context.
+     *
+     * @param root           the root of the object graph
+     * @param memberAccess   Definition for handling private/protected access.
+     * @param classResolver  The class loading resolver that should be used to resolve class references.
+     * @param converter      The type converter to be used by default.
+     * @param initialContext Default context to use
+     * @param nodeGuard      The guard that decides which nodes an expression evaluated in the context may
+     *                       contain. When null, the guard of {@code initialContext} is kept if it has one.
+     * @return Context Map with the keys <CODE>root</CODE> and <CODE>context</CODE> set appropriately
+     */
+    public static OgnlContext addDefaultContext(Object root, MemberAccess memberAccess, ClassResolver classResolver, TypeConverter converter, OgnlContext initialContext, NodeGuard nodeGuard) {
+        OgnlContext result = new OgnlContext(memberAccess, classResolver, converter, initialContext, nodeGuard);
         result.setRoot(root);
         if (initialContext != null) {
             result.putAll(initialContext);
@@ -400,6 +434,7 @@ public abstract class Ognl {
      * @throws OgnlException                    if there is a pathological environmental problem
      */
     public static Object getValue(Object tree, OgnlContext context, Object root, Class<?> resultType) throws OgnlException {
+        NodeApproval.require((Node) tree, context);
         // an explicitly passed root wins when the context does not define one, see #309;
         // a non-null context root is left alone so nested evaluations keep the original root
         if (context.getRoot() == null) {
@@ -573,6 +608,7 @@ public abstract class Ognl {
      * @throws OgnlException                    if there is a pathological environmental problem
      */
     public static void setValue(Object tree, OgnlContext context, Object root, Object value) throws OgnlException {
+        NodeApproval.require((Node) tree, context);
         Node n = (Node) tree;
 
         if (n.getAccessor() != null) {
@@ -661,6 +697,7 @@ public abstract class Ognl {
      * @throws OgnlException If an error occurs checking the expression.
      */
     public static boolean isConstant(Object tree, OgnlContext context) throws OgnlException {
+        NodeApproval.require((Node) tree, context);
         return ((SimpleNode) tree).isConstant(addDefaultContext(null, context));
     }
 
@@ -701,6 +738,7 @@ public abstract class Ognl {
     }
 
     public static boolean isSimpleProperty(Object tree, OgnlContext context) throws OgnlException {
+        NodeApproval.require((Node) tree, context);
         return ((SimpleNode) tree).isSimpleProperty(addDefaultContext(null, context));
     }
 
@@ -717,6 +755,7 @@ public abstract class Ognl {
     }
 
     public static boolean isSimpleNavigationChain(Object tree, OgnlContext context) throws OgnlException {
+        NodeApproval.require((Node) tree, context);
         return ((SimpleNode) tree).isSimpleNavigationChain(context);
     }
 

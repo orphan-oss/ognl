@@ -62,6 +62,7 @@ public class OgnlContext implements Map<String, Object> {
     private final ClassResolver classResolver;
     private final TypeConverter typeConverter;
     private final MemberAccess memberAccess;
+    private final NodeGuard nodeGuard;
 
     static {
 
@@ -114,6 +115,24 @@ public class OgnlContext implements Map<String, Object> {
      * @param initialContext the initial context of values to provide for a new OgnlContext.
      */
     public OgnlContext(MemberAccess memberAccess, ClassResolver classResolver, TypeConverter typeConverter, OgnlContext initialContext) {
+        this(memberAccess, classResolver, typeConverter, initialContext, null);
+    }
+
+    /**
+     * Constructs a new OgnlContext with the given member access, class resolver, type converter, values and
+     * node guard.
+     * If any of these parameters is null the default will be used, except <span class="strong">memberAccess which must be non-null</span>.
+     *
+     * @param memberAccess   the MemberAccess for a new OgnlContext.  <span class="strong">Must be non-null</span>.
+     * @param classResolver  the ClassResolver for a new OgnlContext.
+     * @param typeConverter  the TypeConverter for a new OgnlContext.
+     * @param initialContext the initial context of values to provide for a new OgnlContext.
+     * @param nodeGuard      the NodeGuard for a new OgnlContext. When null, the guard of
+     *                       {@code initialContext} is kept if it has one; otherwise the new context
+     *                       has none.
+     */
+    public OgnlContext(MemberAccess memberAccess, ClassResolver classResolver, TypeConverter typeConverter, OgnlContext initialContext, NodeGuard nodeGuard) {
+        this.nodeGuard = nodeGuard == null && initialContext != null ? initialContext.getNodeGuard() : nodeGuard;
         if (classResolver != null) {
             this.classResolver = classResolver;
         } else {
@@ -177,6 +196,14 @@ public class OgnlContext implements Map<String, Object> {
 
     public MemberAccess getMemberAccess() {
         return memberAccess;
+    }
+
+    /**
+     * @return the guard that decides which nodes an expression evaluated in this context may contain,
+     * or null when there is none
+     */
+    public NodeGuard getNodeGuard() {
+        return nodeGuard;
     }
 
     public void setRoot(Object value) {

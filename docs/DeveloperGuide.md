@@ -375,3 +375,117 @@ class CallsMethods implements NodeVisitor<Boolean, Void> {
 Node tree = (Node) Ognl.parseExpression("user.name.toUpperCase()");
 boolean callsMethods = tree.accept(new CallsMethods(), null);   // true
 ```
+
+### Node Guard
+
+A `NodeGuard` decides which language constructs an expression may contain. It has one method,
+`boolean isAllowed(Node node)`, and is installed on the `OgnlContext` next to the
+`MemberAccess`:
+
+```java
+NodeGuard guard = NodeTypeGuard.denying(ASTCtor.class, ASTShiftLeft.class);
+OgnlContext context = Ognl.createDefaultContext(root, memberAccess, classResolver, converter, guard);
+
+Ognl.getValue("name", context, root);                          // "Ann"
+Ognl.getValue("false ? new int[10] : name", context, root);    // NodeNotAllowedException
+```
+
+No guard is installed by default.
+
+Before OGNL evaluates or compiles a parsed expression in such a context, it asks the guard about
+**every node of the tree** and throws a `NodeNotAllowedException` when one of them is refused.
+The expression is accepted or refused as a whole: in the example above the constructor would
+never run, and the expression is refused all the same, before any part of it is evaluated. The
+exception names the class of the refused node (`getNodeClass()`), not the expression.
+
+The same rule applies wherever a tree gets evaluated: the `Ognl.getValue()` and `setValue()`
+methods, `Node.getValue()` and `setValue()` called directly, a string or a node evaluated by the
+expression itself (`(#expr)(#root)`), lambdas, the bodies of projections and selections,
+`Ognl.compileExpression()`, and `Ognl.isConstant()`, `isSimpleProperty()` and
+`isSimpleNavigationChain()`. A string that an expression evaluates at run time is parsed into a
+tree of its own: it is checked as a whole when the expression reaches it, by which time the
+parts of the outer expression before it have run. A tree that was approved by a guard is not
+checked by that guard again, so caching parsed expressions keeps working as before.
+
+#### Allow-lists and deny-lists
+
+`NodeTypeGuard` is configured with node classes.
+
+- `NodeTypeGuard.denying(...)` refuses the listed node classes and allows all others.
+- `NodeTypeGuard.allowing(...)` allows the listed node classes and refuses all others, including
+  node classes added to OGNL in a later version. This is the safer choice for expressions that
+  come from outside the application.
+
+Both match the exact class of a node: listing `ASTVarRef` does not cover `#root`
+(`ASTRootVarRef`) or `#this` (`ASTThisVarRef`).
+
+An allow-list for plain property navigation, such as `address.city`, needs three node classes:
+
+```java
+NodeGuard navigationOnly = NodeTypeGuard.allowing(ASTProperty.class, ASTChain.class, ASTConst.class);
+OgnlContext context = Ognl.createDefaultContext(root, memberAccess, null, null, navigationOnly);
+
+Ognl.getValue("address.city", context, root);             // "Krakow"
+Ognl.getValue("address.city.length()", context, root);    // NodeNotAllowedException: ognl.ASTMethod
+```
+
+#### Rules that look at a node
+
+For a rule that needs more than the class of a node, extend `NodeVisitorGuard`. It is a
+[node visitor](#node-visitor) that allows every node unless a `visit` method returns `false`.
+OGNL asks about each node of the tree, so a rule only looks at the node it is given, its children
+and its parents:
+
+```java
+class NoNestedLists extends NodeVisitorGuard {
+
+    @Override
+    public Boolean visit(ASTList node, Void data) {
+        for (int i = 0; i < node.jjtGetNumChildren(); i++) {
+            if (node.jjtGetChild(i) instanceof ASTList) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+OgnlContext context = Ognl.createDefaultContext(root, memberAccess, null, null, new NoNestedLists());
+
+Ognl.getValue("{1, 2}", context, root);      // [1, 2]
+Ognl.getValue("{1, {2}}", context, root);    // NodeNotAllowedException: ognl.ASTList
+```
+
+A `visit` method that returns `null` or throws an `OgnlException` refuses the node as well. You
+can also implement `NodeGuard` directly.
+
+#### Derived contexts
+
+A context created from another `OgnlContext`, with `Ognl.addDefaultContext()` or with the
+`OgnlContext` constructor that takes an initial context, keeps the guard of that context. Passing
+a different guard explicitly replaces it.
+
+#### What a node guard does not do
+
+- **It is not a resource limit.** A construct you allow can still allocate or loop as much as
+  the expression asks for. Decide which constructs untrusted expressions need, and allow only
+  those.
+- **It depends on `MemberAccess`.** The nodes of a parsed expression are mutable objects, and a
+  lambda hands its body to the expression as a value. Install a `MemberAccess` that denies the
+  classes of the `ognl` package, as Apache Struts does; otherwise an expression can change a tree
+  after the guard approved it.
+- **It must be deterministic.** OGNL remembers that a guard instance approved a tree. The answer
+  for a node must depend only on the node, its children and its parents, and must not change
+  over time. For the same reason, a tree that your own code changes after it was approved
+  (`jjtAddChild()`, `ASTConst.setValue()`) is not checked again.
+- **Reuse the guard instance.** The approval is remembered per guard instance. A new instance for
+  every evaluation makes OGNL check a cached tree every time.
+- **It does not cover an `ExpressionAccessor` used directly.** `Ognl.getValue(ExpressionAccessor, ...)`
+  and `setValue(ExpressionAccessor, ...)` run generated code and take no tree. Evaluate through
+  the methods that take the tree, which check it even when it was compiled earlier.
+- **It does not cover the source-generation methods of a node.** `toGetSourceString()` and
+  `toSetSourceString()` are what the expression compiler calls after the tree was approved, and
+  they evaluate parts of the expression. A custom `OgnlExpressionCompiler`, or any other code
+  that calls them itself, calls `OgnlRuntime.requireAllowed(context, node)` first.
+- **It is enforced by `SimpleNode`.** A `Node` implementation that does not extend it is asked
+  about, but its own evaluation is outside OGNL's control.

@@ -38,6 +38,8 @@ public abstract class SimpleNode implements Node, Serializable {
 
     private ExpressionAccessor expressionAccessor;
 
+    transient volatile NodeGuard approvedBy;
+
     public SimpleNode(int i) {
         id = i;
     }
@@ -180,6 +182,10 @@ public abstract class SimpleNode implements Node, Serializable {
 
     public final Object getValue(OgnlContext context, Object source)
             throws OgnlException {
+        NodeGuard guard = context.getNodeGuard();
+        if (guard != null && approvedBy != guard) {
+            NodeApproval.require(this, context);
+        }
         Object result = null;
 
         if (context.isTraceEvaluations()) {
@@ -222,6 +228,10 @@ public abstract class SimpleNode implements Node, Serializable {
 
     public final void setValue(OgnlContext context, Object target, Object value)
             throws OgnlException {
+        NodeGuard guard = context.getNodeGuard();
+        if (guard != null && approvedBy != guard) {
+            NodeApproval.require(this, context);
+        }
         if (context.isTraceEvaluations()) {
             EvaluationPool pool = OgnlRuntime.getEvaluationPool();
             Throwable evalException = null;
