@@ -42,7 +42,7 @@ public final class NodeTypeGuard<C extends OgnlContext<C>> implements NodeGuard<
     private final Set<Class<? extends Node>> types;
     private final boolean allowListed;
 
-    private NodeTypeGuard(Collection<? extends Class<? extends Node>> types, boolean allowListed) {
+    private <T extends Node> NodeTypeGuard(Collection<Class<? extends T>> types, boolean allowListed) {
         Set<Class<? extends Node>> copy = new HashSet<>();
         for (Class<? extends Node> type : types) {
             copy.add(Objects.requireNonNull(type, "node type"));
@@ -64,9 +64,10 @@ public final class NodeTypeGuard<C extends OgnlContext<C>> implements NodeGuard<
     /**
      * @param types the only node classes an expression may contain
      * @param <C>   the type of the context
+     * @param <T>   the common supertype of the node classes
      * @return a guard that refuses every node whose class is not one of the given ones
      */
-    public static <C extends OgnlContext<C>> NodeTypeGuard<C> allowing(Collection<? extends Class<? extends Node>> types) {
+    public static <C extends OgnlContext<C>, T extends Node> NodeTypeGuard<C> allowing(Collection<Class<? extends T>> types) {
         return new NodeTypeGuard<>(types, true);
     }
 
@@ -83,9 +84,10 @@ public final class NodeTypeGuard<C extends OgnlContext<C>> implements NodeGuard<
     /**
      * @param types the node classes an expression must not contain
      * @param <C>   the type of the context
+     * @param <T>   the common supertype of the node classes
      * @return a guard that refuses every node whose class is one of the given ones
      */
-    public static <C extends OgnlContext<C>> NodeTypeGuard<C> denying(Collection<? extends Class<? extends Node>> types) {
+    public static <C extends OgnlContext<C>, T extends Node> NodeTypeGuard<C> denying(Collection<Class<? extends T>> types) {
         return new NodeTypeGuard<>(types, false);
     }
 
