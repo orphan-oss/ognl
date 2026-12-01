@@ -205,6 +205,10 @@ children reaches it.
   generated code, which does not consult the guard of the context it is given. (Where the compiler
   fell back to interpretation, the accessor calls the node and the guard is consulted after all;
   that is not to be relied on.) Evaluating through the tree overloads is always guarded.
+- **The source-generation methods of a node are outside the guard.** `toGetSourceString` and
+  `toSetSourceString` evaluate parts of the expression. `ExpressionCompiler.compileExpression`
+  approves the tree before calling them; other callers use the public
+  `OgnlRuntime.requireAllowed(context, node)` first. (Added after review.)
 - **The guard relies on `MemberAccess` keeping expressions away from OGNL's own classes.** `Node`
   and the AST classes have public mutators (`jjtAddChild`, `ASTConst.setValue`), and a lambda hands
   its body node to the expression as a value. With a `MemberAccess` that lets an expression call

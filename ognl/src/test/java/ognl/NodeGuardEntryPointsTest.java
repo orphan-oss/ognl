@@ -131,4 +131,22 @@ class NodeGuardEntryPointsTest {
         assertEquals(3, Ognl.getValue(tree, context(anything), root));
         assertEquals(Boolean.FALSE, Ognl.isConstant(tree, context(anything)));
     }
+
+    @Test
+    void compilerCalledDirectlyIsRefused() throws Exception {
+        Node tree = (Node) Ognl.parseExpression("list.size()");
+
+        assertThrows(NodeNotAllowedException.class,
+                () -> OgnlRuntime.getCompiler().compileExpression(context(noMethod), tree, root));
+        assertNull(tree.getAccessor());
+    }
+
+    @Test
+    void requireAllowedRefusesAndAccepts() throws Exception {
+        Node tree = (Node) Ognl.parseExpression("list.size()");
+
+        assertThrows(NodeNotAllowedException.class, () -> OgnlRuntime.requireAllowed(context(noMethod), tree));
+        OgnlRuntime.requireAllowed(context(anything), tree);
+        OgnlRuntime.requireAllowed(context(null), tree);
+    }
 }

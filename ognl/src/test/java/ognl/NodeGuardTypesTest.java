@@ -75,6 +75,14 @@ class NodeGuardTypesTest {
     }
 
     @Test
+    void typeGuardAcceptsACollectionOfNarrowerClasses() throws Exception {
+        java.util.Set<Class<? extends SimpleNode>> types = java.util.Collections.singleton(ASTShiftLeft.class);
+
+        assertFalse(NodeTypeGuard.denying(types).isAllowed(parse("1 << 2")));
+        assertTrue(NodeTypeGuard.allowing(types).isAllowed(parse("1 << 2")));
+    }
+
+    @Test
     void typeGuardRejectsANullType() {
         assertThrows(NullPointerException.class, () -> NodeTypeGuard.denying(ASTCtor.class, null));
         assertThrows(NullPointerException.class, () -> NodeTypeGuard.allowing(Arrays.asList(ASTCtor.class, null)));

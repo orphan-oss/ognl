@@ -35,20 +35,8 @@ final class NodeApproval {
         }
 
         List<Node<C>> approved = new ArrayList<>();
-        Deque<Node<C>> pending = new ArrayDeque<>();
-        pending.push(topOf(node));
-        while (!pending.isEmpty()) {
-            Node<C> current = pending.pop();
-            if (!guard.isAllowed(current)) {
-                throw new NodeNotAllowedException(current);
-            }
-            approved.add(current);
-            for (int i = current.jjtGetNumChildren() - 1; i >= 0; i--) {
-                Node<C> child = current.jjtGetChild(i);
-                if (child != null) {
-                    pending.push(child);
-                }
-            }
+        if (!collectAllowed(guard, topOf(node), node, approved)) {
+            collectAllowed(guard, node, node, approved);
         }
 
         for (Node<C> each : approved) {
@@ -56,6 +44,27 @@ final class NodeApproval {
                 ((SimpleNode<C>) each).approvedBy = guard;
             }
         }
+    }
+
+    private static <C extends OgnlContext<C>> boolean collectAllowed(NodeGuard<C> guard, Node<C> start, Node<C> wanted, List<Node<C>> allowed) throws NodeNotAllowedException {
+        boolean reachedWanted = false;
+        Deque<Node<C>> pending = new ArrayDeque<>();
+        pending.push(start);
+        while (!pending.isEmpty()) {
+            Node<C> current = pending.pop();
+            if (!guard.isAllowed(current)) {
+                throw new NodeNotAllowedException(current);
+            }
+            allowed.add(current);
+            reachedWanted |= current == wanted;
+            for (int i = current.jjtGetNumChildren() - 1; i >= 0; i--) {
+                Node<C> child = current.jjtGetChild(i);
+                if (child != null) {
+                    pending.push(child);
+                }
+            }
+        }
+        return reachedWanted;
     }
 
     private static boolean isApprovedBy(NodeGuard<?> guard, Node<?> node) {

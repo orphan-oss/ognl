@@ -683,9 +683,16 @@ than return a context that lost the guard it was asked for.
   after the guard approved it.
 - **It must be deterministic.** OGNL remembers that a guard instance approved a tree. The answer
   for a node must depend only on the node, its children and its parents, and must not change
-  over time.
+  over time. For the same reason, a tree that your own code changes after it was approved
+  (`jjtAddChild()`, `ASTConst.setValue()`) is not checked again.
+- **Reuse the guard instance.** The approval is remembered per guard instance. A new instance for
+  every evaluation makes OGNL check a cached tree every time.
 - **It does not cover an `ExpressionAccessor` used directly.** `Ognl.getValue(ExpressionAccessor, ...)`
   and `setValue(ExpressionAccessor, ...)` run generated code and take no tree. Evaluate through
   the methods that take the tree, which check it even when it was compiled earlier.
+- **It does not cover the source-generation methods of a node.** `toGetSourceString()` and
+  `toSetSourceString()` are what the expression compiler calls after the tree was approved, and
+  they evaluate parts of the expression. A custom `OgnlExpressionCompiler`, or any other code
+  that calls them itself, calls `OgnlRuntime.requireAllowed(context, node)` first.
 - **It is enforced by `SimpleNode`.** A `Node` implementation that does not extend it is asked
   about, but its own evaluation is outside OGNL's control.

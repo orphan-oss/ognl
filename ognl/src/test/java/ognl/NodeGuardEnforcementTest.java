@@ -298,4 +298,14 @@ class NodeGuardEnforcementTest {
 
         assertEquals(depth + 1, guard.asked.get());
     }
+
+    @Test
+    void nodeWhoseParentDoesNotListItIsStillChecked() throws Exception {
+        Node detached = parse("new int[9]");
+        detached.jjtSetParent(parse("list"));
+        OgnlContext context = context(noCtor);
+
+        assertThrows(NodeNotAllowedException.class, () -> detached.getValue(context, root));
+        assertThrows(NodeNotAllowedException.class, () -> Ognl.getValue(detached, context, root));
+    }
 }

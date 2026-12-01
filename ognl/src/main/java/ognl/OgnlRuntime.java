@@ -517,6 +517,22 @@ public class OgnlRuntime {
     }
 
     /**
+     * Asks the {@link NodeGuard} of the context about every node of the tree the given node belongs
+     * to, unless that guard approved the tree before. Does nothing when the context has no guard.
+     * <p>
+     * OGNL calls this before it evaluates or compiles a tree. Code that processes nodes in another
+     * way, such as a custom {@link OgnlExpressionCompiler}, calls it first to honour the guard.
+     *
+     * @param context the context whose guard decides
+     * @param node    a node of the tree to check
+     * @param <C>     the type of the context
+     * @throws NodeNotAllowedException if the guard refuses a node of the tree
+     */
+    public static <C extends OgnlContext<C>> void requireAllowed(C context, Node<C> node) throws NodeNotAllowedException {
+        NodeApproval.require(node, context);
+    }
+
+    /**
      * Same as calling {@link OgnlExpressionCompiler#getInterfaceClass(Class)} on the current compiler, but
      * remembering the result for each class in the {@link OgnlCache}. The answer only depends on the class and
      * on the compiler, and interpreted evaluation asks for it on every link of a property chain.
