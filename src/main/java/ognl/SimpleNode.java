@@ -38,7 +38,8 @@ public abstract class SimpleNode implements Node, Serializable {
 
     private ExpressionAccessor expressionAccessor;
 
-    transient volatile NodeGuard approvedBy;
+    // deliberately not volatile: compared by identity only, a stale read just repeats the walk
+    transient NodeGuard approvedBy;
 
     public SimpleNode(int i) {
         id = i;
