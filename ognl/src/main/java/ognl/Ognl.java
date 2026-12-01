@@ -506,6 +506,7 @@ public abstract class Ognl {
      * @throws OgnlException                    if there is a pathological environmental problem
      */
     public static <C extends OgnlContext<C>> Object getValue(Object tree, C context, Object root, Class<?> resultType) throws OgnlException {
+        NodeApproval.require((Node<C>) tree, context);
         Object result;
 
         // Preserve original root context during nested evaluations (Issue #472)
@@ -688,6 +689,7 @@ public abstract class Ognl {
      */
     @SuppressWarnings("unchecked")
     public static <C extends OgnlContext<C>> void setValue(Object tree, C context, Object root, Object value) throws OgnlException {
+        NodeApproval.require((Node<C>) tree, context);
         Node<C> n = (Node<C>) tree;
 
         if (n.getAccessor() != null) {
@@ -776,6 +778,7 @@ public abstract class Ognl {
      * @throws OgnlException If an error occurs checking the expression.
      */
     public static <C extends OgnlContext<C>> boolean isConstant(Object tree, C context) throws OgnlException {
+        NodeApproval.require((Node<C>) tree, context);
         return ((SimpleNode<C>) tree).isConstant(addDefaultContext(null, context));
     }
 
@@ -818,6 +821,7 @@ public abstract class Ognl {
     }
 
     public static <C extends OgnlContext<C>> boolean isSimpleProperty(Object tree, C context) throws OgnlException {
+        NodeApproval.require((Node<C>) tree, context);
         return ((SimpleNode<C>) tree).isSimpleProperty(addDefaultContext(null, context));
     }
 
@@ -834,6 +838,7 @@ public abstract class Ognl {
     }
 
     public static <C extends OgnlContext<C>> boolean isSimpleNavigationChain(Object tree, C context) throws OgnlException {
+        NodeApproval.require((Node<C>) tree, context);
         return ((SimpleNode<C>) tree).isSimpleNavigationChain(context);
     }
 

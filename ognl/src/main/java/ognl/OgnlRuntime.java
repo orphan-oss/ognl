@@ -531,6 +531,7 @@ public class OgnlRuntime {
 
     public static <C extends OgnlContext<C>> void compileExpression(C context, Node<C> expression, Object root)
             throws Exception {
+        NodeApproval.require(expression, context);
         OgnlExpressionCompiler current;
         try {
             current = getCompiler();
