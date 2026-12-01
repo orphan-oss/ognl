@@ -542,4 +542,9 @@ public class ASTProperty<C extends OgnlContext<C>> extends SimpleNode<C> impleme
 
         return result;
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

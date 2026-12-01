@@ -465,4 +465,9 @@ public class ASTChain<C extends OgnlContext<C>> extends SimpleNode<C> implements
     public boolean isChain(C context) {
         return true;
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

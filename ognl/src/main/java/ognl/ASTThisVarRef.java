@@ -54,4 +54,9 @@ public class ASTThisVarRef<C extends OgnlContext<C>> extends ASTVarRef<C> {
     public String toSetSourceString(C context, Object target) {
         throw new UnsupportedCompilationException("Unable to compile this references.");
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

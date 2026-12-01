@@ -47,4 +47,9 @@ public class ASTShiftRight<C extends OgnlContext<C>> extends NumericExpression<C
     public String getExpressionOperator(int index) {
         return ">>";
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

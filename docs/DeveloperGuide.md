@@ -528,3 +528,55 @@ operation was being performed and the result of the operation. If an
 exception is thrown during execution the user can get the last
 evaluation's last descendant to find out exactly which subexpression
 caused the error. The exception is also tracked in the `Evaluation`.
+
+### Node Visitor
+
+`Ognl.parseExpression()` returns a tree of `Node` objects, one node class per language
+construct (`ASTProperty`, `ASTMethod`, `ASTList`, ...). A `NodeVisitor` lets you write code
+against those types without `instanceof` chains or comparing class names.
+
+`NodeVisitor<C, R, P>` has one `visit` method for every node class, plus `visitNode`. `C` is the
+context type, `R` the type of the result and `P` the type of an argument that is passed through
+unchanged. Only `visitNode` is abstract:
+
+- every `visit` method is a default method that calls `visitNode`, so you override the ones for
+  the node types you care about and handle everything else in one place;
+- `ASTRootVarRef` (`#root`) and `ASTThisVarRef` (`#this`) extend `ASTVarRef`, and their `visit`
+  methods call `visit(ASTVarRef, ...)` by default. A rule written for variable references covers
+  them too, unless you override the more specific methods;
+- when a node class is added to OGNL it gets its own default method, and existing visitors keep
+  compiling. They receive the new node in `visitNode`, or in the `visit` method of its superclass
+  when the new class extends a node class that has one.
+
+`Node.accept(visitor, data)` calls the method that matches the node. It does not visit the
+children: a visitor that wants to walk the tree calls `accept` on them itself.
+
+The following visitor answers whether an expression calls any method:
+
+```java
+class CallsMethods<C extends OgnlContext<C>> implements NodeVisitor<C, Boolean, Void> {
+
+    @Override
+    public Boolean visitNode(Node<C> node, Void data) throws OgnlException {
+        for (int i = 0; i < node.jjtGetNumChildren(); i++) {
+            if (node.jjtGetChild(i).accept(this, data)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public Boolean visit(ASTMethod<C> node, Void data) {
+        return true;
+    }
+
+    @Override
+    public Boolean visit(ASTStaticMethod<C> node, Void data) {
+        return true;
+    }
+}
+
+Node<C> tree = (Node<C>) Ognl.parseExpression("user.name.toUpperCase()");
+boolean callsMethods = tree.accept(new CallsMethods<>(), null);   // true
+```

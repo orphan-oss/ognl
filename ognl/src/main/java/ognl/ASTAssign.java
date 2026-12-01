@@ -125,4 +125,9 @@ public class ASTAssign<C extends OgnlContext<C>> extends SimpleNode<C> {
     public boolean isOperation(C context) {
         return true;
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

@@ -47,4 +47,8 @@ public class ASTLessEq<C extends OgnlContext<C>> extends ComparisonExpression<C>
         return "!ognl.OgnlOps.greater";
     }
 
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }
