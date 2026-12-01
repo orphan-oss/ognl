@@ -68,4 +68,8 @@ public class ASTNotIn<C extends OgnlContext<C>> extends SimpleNode<C> implements
         }
     }
 
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

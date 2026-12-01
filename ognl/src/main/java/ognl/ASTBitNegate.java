@@ -55,4 +55,9 @@ public class ASTBitNegate<C extends OgnlContext<C>> extends NumericExpression<C>
 
         return toUnarySourceString("~", source, context, target);
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

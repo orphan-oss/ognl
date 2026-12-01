@@ -82,4 +82,9 @@ public class ASTUnsignedShiftRight<C extends OgnlContext<C>> extends NumericExpr
 
         return result;
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

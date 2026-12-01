@@ -79,4 +79,9 @@ public class ASTInstanceof<C extends OgnlContext<C>> extends SimpleNode<C> imple
     public String toSetSourceString(C context, Object target) {
         return toGetSourceString(context, target);
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

@@ -64,4 +64,9 @@ public class ASTSelectFirst<C extends OgnlContext<C>> extends SimpleNode<C> {
     public String toSetSourceString(C context, Object target) {
         throw new UnsupportedCompilationException("Eval expressions not supported as native java yet.");
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

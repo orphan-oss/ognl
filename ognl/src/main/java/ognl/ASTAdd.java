@@ -279,4 +279,9 @@ public class ASTAdd<C extends OgnlContext<C>> extends NumericExpression<C> {
             throw OgnlOps.castToRuntime(t);
         }
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

@@ -68,4 +68,9 @@ public class ASTRootVarRef<C extends OgnlContext<C>> extends ASTVarRef<C> {
         else
             return "$3";
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<C, ? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }
