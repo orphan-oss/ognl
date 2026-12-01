@@ -24,7 +24,8 @@ package ognl;
  * A guard is installed on an {@link OgnlContext}. Before OGNL evaluates or compiles a parsed
  * expression in that context, it asks the guard about every node of the tree, and refuses the
  * whole expression with a {@link NodeNotAllowedException} when one of them is not allowed. No part
- * of a refused expression is evaluated.
+ * of a refused expression is evaluated. Text that an expression parses and evaluates at run time
+ * is an expression of its own, checked in the same way when it is evaluated.
  * <p>
  * OGNL remembers that a tree was approved by a guard instance, so the answer must depend only on
  * the node, its children and its parents, and must not change over time.

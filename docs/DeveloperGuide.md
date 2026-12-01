@@ -607,8 +607,10 @@ The same rule applies wherever a tree gets evaluated: the `Ognl.getValue()` and 
 methods, `Node.getValue()` and `setValue()` called directly, a string or a node evaluated by the
 expression itself (`(#expr)(#root)`), lambdas, the bodies of projections and selections,
 `Ognl.compileExpression()`, and `Ognl.isConstant()`, `isSimpleProperty()` and
-`isSimpleNavigationChain()`. A tree that was approved by a guard is not checked by that guard
-again, so caching parsed expressions keeps working as before.
+`isSimpleNavigationChain()`. A string that an expression evaluates at run time is parsed into a
+tree of its own: it is checked as a whole when the expression reaches it, by which time the
+parts of the outer expression before it have run. A tree that was approved by a guard is not
+checked by that guard again, so caching parsed expressions keeps working as before.
 
 #### Allow-lists and deny-lists
 
