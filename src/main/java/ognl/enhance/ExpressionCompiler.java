@@ -349,6 +349,7 @@ public class ExpressionCompiler implements OgnlExpressionCompiler {
     }
 
     public void compileExpression(OgnlContext context, Node expression, Object root) throws Exception {
+        OgnlRuntime.requireAllowed(context, expression);
         if (expression.getAccessor() != null) {
             return;
         }
