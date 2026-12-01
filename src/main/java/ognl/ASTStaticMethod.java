@@ -206,4 +206,9 @@ public class ASTStaticMethod extends SimpleNode implements NodeType {
     public String toSetSourceString(OgnlContext context, Object target) {
         return toGetSourceString(context, target);
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

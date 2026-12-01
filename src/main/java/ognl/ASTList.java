@@ -170,4 +170,9 @@ public class ASTList extends SimpleNode implements NodeType {
     public String toSetSourceString(OgnlContext context, Object target) {
         throw new UnsupportedCompilationException("Can't generate setter for ASTList.");
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

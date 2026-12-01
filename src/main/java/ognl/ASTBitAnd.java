@@ -48,4 +48,9 @@ public class ASTBitAnd extends NumericExpression {
     public String coerceToNumeric(String source, OgnlContext context, Node child) {
         return "(long)" + super.coerceToNumeric(source, context, child);
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

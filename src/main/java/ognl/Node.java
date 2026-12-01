@@ -114,4 +114,20 @@ public interface Node extends JavaSource {
      * @param accessor The compiled representation of this node.
      */
     void setAccessor(ExpressionAccessor accessor);
+
+    /**
+     * Calls the method of the visitor that matches the type of this node. OGNL's own node classes
+     * call their {@code visit} method; any other implementation ends up in
+     * {@link NodeVisitor#visitNode(Node, Object)}. The children of the node are not visited.
+     *
+     * @param visitor the visitor to call
+     * @param data    an argument handed to the visitor as is
+     * @param <R>     the type of the result
+     * @param <P>     the type of the argument
+     * @return what the visitor returned
+     * @throws OgnlException if the visitor fails
+     */
+    default <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visitNode(this, data);
+    }
 }

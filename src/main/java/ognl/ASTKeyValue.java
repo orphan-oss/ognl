@@ -48,4 +48,9 @@ public class ASTKeyValue extends SimpleNode {
     public String toString() {
         return getKey() + " -> " + getValue();
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }
