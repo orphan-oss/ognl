@@ -488,4 +488,9 @@ public class ASTMethod extends SimpleNode implements OrderedReturn, NodeType {
     public boolean isSimpleMethod(OgnlContext context) {
         return true;
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

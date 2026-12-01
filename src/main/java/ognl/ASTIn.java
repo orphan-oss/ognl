@@ -77,4 +77,9 @@ public class ASTIn extends SimpleNode implements NodeType {
     public String toSetSourceString(OgnlContext context, Object target) {
         throw new UnsupportedCompilationException("Map expressions not supported as native java yet.");
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

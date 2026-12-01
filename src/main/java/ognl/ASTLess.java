@@ -44,4 +44,9 @@ public class ASTLess extends ComparisonExpression {
     public String getComparisonFunction() {
         return "ognl.OgnlOps.less";
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

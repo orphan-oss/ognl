@@ -138,4 +138,8 @@ public class ASTSequence extends SimpleNode implements NodeType, OrderedReturn {
         return true;
     }
 
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

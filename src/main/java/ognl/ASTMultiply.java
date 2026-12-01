@@ -44,4 +44,9 @@ public class ASTMultiply extends NumericExpression {
     public String getExpressionOperator(int index) {
         return "*";
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

@@ -43,4 +43,9 @@ public class ASTEq extends ComparisonExpression {
     public String getComparisonFunction() {
         return "ognl.OgnlOps.equal";
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }

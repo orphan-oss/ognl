@@ -56,4 +56,9 @@ public class ASTNegate extends NumericExpression {
         }
         return super.isOperation(context);
     }
+
+    @Override
+    public <R, P> R accept(NodeVisitor<? extends R, ? super P> visitor, P data) throws OgnlException {
+        return visitor.visit(this, data);
+    }
 }
