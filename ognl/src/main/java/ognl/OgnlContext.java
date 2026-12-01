@@ -144,9 +144,9 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
      * @param classResolver    the ClassResolver for a new OgnlContext.
      * @param typeConverter    the TypeConverter for a new OgnlContext.
      * @param initialContext   the initial context of values to provide for a new OgnlContext.
-     * @param nodeGuard      the NodeGuard for a new OgnlContext. When null, the guard of
-     *                       {@code initialContext} is kept if it is an OgnlContext that has one;
-     *                       otherwise the new context has none.
+     * @param nodeGuard        the NodeGuard for a new OgnlContext. When null, the guard of
+     *                         {@code initialContext} is kept if it is an OgnlContext that has one;
+     *                         otherwise the new context has none.
      */
     public OgnlContext(MemberAccess<C> memberAccess, ClassResolver<C> classResolver, TypeConverter<C> typeConverter, Map<String, Object> initialContext, NodeGuard<C> nodeGuard) {
         if (memberAccess != null) {
