@@ -84,8 +84,10 @@ class NodeGuardTypesTest {
 
     @Test
     void typeGuardRejectsANullType() {
+        java.util.List<Class<? extends Node>> withNull = Arrays.asList(ASTCtor.class, null);
+
         assertThrows(NullPointerException.class, () -> NodeTypeGuard.denying(ASTCtor.class, null));
-        assertThrows(NullPointerException.class, () -> NodeTypeGuard.allowing(Arrays.asList(ASTCtor.class, null)));
+        assertThrows(NullPointerException.class, () -> NodeTypeGuard.allowing(withNull));
     }
 
     @Test
