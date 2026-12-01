@@ -25,9 +25,9 @@ shifts, list literals and so on) is decided by a second, optional policy: the `N
 installs in its `OgnlContext`. OGNL asks it about every node of a parsed expression before any part of that
 expression is evaluated or compiled, and refuses the whole expression when one node is not allowed. Text that
 an expression parses at run time (`(#text)(#root)`) is a parsed expression of its own, checked the same way
-when it is evaluated. OGNL installs no guard by default. A node guard complements `MemberAccess` and does not replace it: it relies on a
-`MemberAccess` that keeps expressions away from the classes of the `ognl` package, because the nodes of a
-parsed expression are ordinary mutable objects.
+when it is evaluated. OGNL installs no guard by default. A node guard complements `MemberAccess` and does not
+replace it: it relies on a `MemberAccess` that keeps expressions away from the classes of the `ognl` package,
+because the nodes of a parsed expression are ordinary mutable objects.
 
 OGNL is an expression language, and it does not limit the time or memory an expression consumes. A construct
 the application allows can allocate, compute or loop as much as the expression asks for.
