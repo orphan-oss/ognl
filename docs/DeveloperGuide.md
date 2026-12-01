@@ -545,7 +545,8 @@ unchanged. Only `visitNode` is abstract:
   methods call `visit(ASTVarRef, ...)` by default. A rule written for variable references covers
   them too, unless you override the more specific methods;
 - when a node class is added to OGNL it gets its own default method, and existing visitors keep
-  compiling and receive the new node in `visitNode`.
+  compiling. They receive the new node in `visitNode`, or in the `visit` method of its superclass
+  when the new class extends a node class that has one.
 
 `Node.accept(visitor, data)` calls the method that matches the node. It does not visit the
 children: a visitor that wants to walk the tree calls `accept` on them itself.

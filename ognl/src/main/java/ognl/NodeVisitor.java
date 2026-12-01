@@ -22,7 +22,7 @@ package ognl;
  * A visitor over the nodes of a parsed expression.
  * <p>
  * Every node class has its own {@code visit} method. Each of them is a default method that
- * delegates to the {@code visit} method of the node's superclass when that is a node class too
+ * delegates to the {@code visit} method of the node's superclass when the superclass has one
  * ({@link ASTRootVarRef} and {@link ASTThisVarRef} delegate to {@link #visit(ASTVarRef, Object)}),
  * and to {@link #visitNode(Node, Object)} otherwise. An implementation overrides the methods for
  * the node types it cares about and handles all the others in {@code visitNode}.
