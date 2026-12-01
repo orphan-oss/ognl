@@ -20,6 +20,19 @@ It is consulted for every property, method and constructor access with the targe
 so it is the one place that can decide what an expression may touch. Applications that evaluate untrusted
 expressions must install a restrictive `MemberAccess`, as Apache Struts does with its `SecurityMemberAccess`.
 
+Which language constructs an expression may use at all (constructors, method calls, assignments, lambdas,
+shifts, list literals and so on) is decided by a second, optional policy: the `NodeGuard` the application
+installs in its `OgnlContext`. OGNL asks it about every node of a parsed expression before any part of that
+expression is evaluated or compiled, and refuses the whole expression when one node is not allowed. OGNL
+installs no guard by default. A node guard complements `MemberAccess` and does not replace it: it relies on a
+`MemberAccess` that keeps expressions away from the classes of the `ognl` package, because the nodes of a
+parsed expression are ordinary mutable objects.
+
+OGNL is an expression language, and it does not limit the time or memory an expression consumes. A construct
+the application allows can allocate, compute or loop as much as the expression asks for.
+`expressionMaxLength` limits the length of the text handed to the parser and nothing else. Applications that
+evaluate untrusted expressions should restrict the language to the constructs they need with a `NodeGuard`.
+
 `Ognl.createDefaultContext` and `DefaultMemberAccess` allow every public member. They are meant for trusted
 expressions and are not a sandbox.
 
@@ -33,14 +46,21 @@ What counts as a vulnerability in OGNL:
 
 - A member that a restrictive `MemberAccess` denies is nevertheless reachable from an expression, in
   interpreted or compiled mode. Please report it.
-- OGNL crashes, loops or exhausts resources on attacker-controlled input in a way `expressionMaxLength`
-  does not prevent. Please report it.
+- A construct that the installed `NodeGuard` refuses is evaluated anyway, in interpreted mode or through
+  `Ognl.compileExpression`. Please report it.
+- OGNL crashes or loops while parsing attacker-controlled input in a way `expressionMaxLength` does not
+  prevent. Please report it.
 
 What does not:
 
 - Circumventing the stricter-invocation list while a permissive `MemberAccess` (including the default one)
   is in place. That configuration already grants an expression everything public, and the list is not the layer
   that is supposed to stop it.
+- Time or memory consumed by evaluating a construct the application allows, for example a large array, a long
+  shift or a deeply nested projection. Restricting the language is the application's decision, made with a
+  `NodeGuard`.
+- Getting around a `NodeGuard` while the `MemberAccess` lets the expression call methods on objects of the
+  `ognl` package.
 
 ## Reporting a Vulnerability
 
