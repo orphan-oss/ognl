@@ -358,6 +358,7 @@ public class ExpressionCompiler<C extends OgnlContext<C>> implements OgnlExpress
     }
 
     public void compileExpression(C context, Node<C> expression, Object root) throws Exception {
+        OgnlRuntime.requireAllowed(context, expression);
         if (expression.getAccessor() != null) {
             return;
         }

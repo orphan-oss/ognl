@@ -66,6 +66,7 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
     private final MemberAccess<C> memberAccess;
     private final ClassResolver<C> classResolver;
     private final TypeConverter<C> typeConverter;
+    private final NodeGuard<C> nodeGuard;
 
     static {
 
@@ -131,6 +132,23 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
      * @param initialContext the initial context of values to provide for a new OgnlContext.
      */
     public OgnlContext(MemberAccess<C> memberAccess, ClassResolver<C> classResolver, TypeConverter<C> typeConverter, Map<String, Object> initialContext) {
+        this(memberAccess, classResolver, typeConverter, initialContext, null);
+    }
+
+    /**
+     * Constructs a new OgnlContext with the given member access, class resolver, type converter, values and
+     * node guard.
+     * If any of these parameters is null the default will be used, except <span class="strong">memberAccess which must be non-null</span>.
+     *
+     * @param memberAccess     the MemberAccess for a new OgnlContext.  <span class="strong">Must be non-null</span>.
+     * @param classResolver    the ClassResolver for a new OgnlContext.
+     * @param typeConverter    the TypeConverter for a new OgnlContext.
+     * @param initialContext   the initial context of values to provide for a new OgnlContext.
+     * @param nodeGuard        the NodeGuard for a new OgnlContext. When null, the guard of
+     *                         {@code initialContext} is kept if it is an OgnlContext that has one;
+     *                         otherwise the new context has none.
+     */
+    public OgnlContext(MemberAccess<C> memberAccess, ClassResolver<C> classResolver, TypeConverter<C> typeConverter, Map<String, Object> initialContext, NodeGuard<C> nodeGuard) {
         if (memberAccess != null) {
             this.memberAccess = memberAccess;
         } else {
@@ -144,6 +162,14 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
             this.internalContext = new HashMap<>(23);
         } else {
             this.internalContext = new HashMap<>(initialContext);
+        }
+
+        if (nodeGuard == null && initialContext instanceof OgnlContext) {
+            @SuppressWarnings("unchecked")
+            OgnlContext<C> parent = (OgnlContext<C>) initialContext;
+            this.nodeGuard = parent.getNodeGuard();
+        } else {
+            this.nodeGuard = nodeGuard;
         }
     }
 
@@ -188,6 +214,14 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
 
     public MemberAccess<C> getMemberAccess() {
         return memberAccess;
+    }
+
+    /**
+     * @return the guard that decides which nodes an expression evaluated in this context may contain,
+     * or null when there is none
+     */
+    public NodeGuard<C> getNodeGuard() {
+        return nodeGuard;
     }
 
     /**
@@ -675,6 +709,7 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
         private MemberAccess<C> memberAccess;
         private ClassResolver<C> classResolver;
         private TypeConverter<C> typeConverter;
+        private NodeGuard<C> nodeGuard;
         private Map<String, Object> initialContext;
 
         public Builder(Function<Builder<C>, C> provider) {
@@ -699,6 +734,11 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
             return this;
         }
 
+        public Builder<C> withNodeGuard(NodeGuard<C> nodeGuard) {
+            this.nodeGuard = nodeGuard;
+            return this;
+        }
+
         public Builder<C> withRoot(Object value) {
             root = value;
             return this;
@@ -719,6 +759,10 @@ public class OgnlContext<C extends OgnlContext<C>> implements Map<String, Object
 
         public TypeConverter<C> getTypeConverter() {
             return typeConverter;
+        }
+
+        public NodeGuard<C> getNodeGuard() {
+            return nodeGuard;
         }
 
         public Map<String, Object> getInitialContext() {
