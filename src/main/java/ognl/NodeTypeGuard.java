@@ -39,7 +39,7 @@ public final class NodeTypeGuard implements NodeGuard {
     private final Set<Class<? extends Node>> types;
     private final boolean allowListed;
 
-    private NodeTypeGuard(Collection<? extends Class<? extends Node>> types, boolean allowListed) {
+    private <T extends Node> NodeTypeGuard(Collection<Class<? extends T>> types, boolean allowListed) {
         Set<Class<? extends Node>> copy = new HashSet<>();
         for (Class<? extends Node> type : types) {
             copy.add(Objects.requireNonNull(type, "node type"));
@@ -59,9 +59,10 @@ public final class NodeTypeGuard implements NodeGuard {
 
     /**
      * @param types the only node classes an expression may contain
+     * @param <T>   the common supertype of the node classes
      * @return a guard that refuses every node whose class is not one of the given ones
      */
-    public static NodeTypeGuard allowing(Collection<? extends Class<? extends Node>> types) {
+    public static <T extends Node> NodeTypeGuard allowing(Collection<Class<? extends T>> types) {
         return new NodeTypeGuard(types, true);
     }
 
@@ -76,9 +77,10 @@ public final class NodeTypeGuard implements NodeGuard {
 
     /**
      * @param types the node classes an expression must not contain
+     * @param <T>   the common supertype of the node classes
      * @return a guard that refuses every node whose class is one of the given ones
      */
-    public static NodeTypeGuard denying(Collection<? extends Class<? extends Node>> types) {
+    public static <T extends Node> NodeTypeGuard denying(Collection<Class<? extends T>> types) {
         return new NodeTypeGuard(types, false);
     }
 
