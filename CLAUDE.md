@@ -31,6 +31,13 @@ cd benchmarks && ../mvnw clean install && java -jar target/benchmarks.jar
 - Focus on new issues only, not pre-existing ones
 - Aim for >80% coverage on new code
 
+## Code Quality
+
+[`GOOD_PRACTICES.md`](GOOD_PRACTICES.md) holds the code conventions reviewers check; read it before writing code.
+Before pushing a branch or opening a PR, run the `reviewing-code-quality` skill on the branch and resolve its "Fix in this PR"
+items; its follow-ups go in the PR description, not the PR. Then run the security review on the final diff, routed through
+[`SECURITY.md`](SECURITY.md): a suspected vulnerability means push nothing and open no PR.
+
 ## Critical Development Rules
 
 ### Context Root Preservation
