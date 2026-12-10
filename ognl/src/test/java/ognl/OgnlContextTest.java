@@ -197,12 +197,9 @@ class OgnlContextTest {
 
     @Test
     void memberAccessIsRequired() {
-        try {
-            new OgnlContext((MemberAccess) null, null, null);
-        } catch (Exception e) {
-            assertInstanceOf(IllegalArgumentException.class, e);
-            assertEquals("MemberAccess implementation must be provided - null not permitted!", e.getMessage());
-        }
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new OgnlContext((MemberAccess) null, null, null));
+        assertEquals("MemberAccess implementation must be provided - null not permitted!", e.getMessage());
     }
 
     @Test
