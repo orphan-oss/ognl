@@ -57,9 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Addresses <a href="https://github.com/orphan-oss/ognl/issues/18">Issue #18</a>.
  *
  * <p>Tests marked {@code @Disabled} document known divergences between the interpreted and compiled
- * evaluation paths: the compiler widens ints in some bitwise expressions, loses a double operand in
- * bitwise AND, cannot call methods on auto-boxed primitives, and evaluates side-effecting methods
- * during compilation.</p>
+ * evaluation paths; each {@code @Disabled} message names the divergence.</p>
  */
 class DualModeEvaluationTest {
 
