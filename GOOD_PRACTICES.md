@@ -50,10 +50,10 @@ assertEquals("MemberAccess implementation must be provided - null not permitted!
 void intLiteralOutOfRangeIsRejected(String literal) { ... }
 ```
 
-### Code headed for `ognl-3-4-x` compiles on Java 8
-**Rule:** A change that will be backported to `ognl-3-4-x` uses only Java 8 APIs and syntax, tests included.
-**Why:** `main` builds on Java 17 and `ognl-3-4-x` on Java 8; a backport should go over unchanged (#644, #682). That branch receives security fixes and interpreted-mode bug fixes only, and compiled mode (`ognl.enhance`, `Ognl.compileExpression`) is frozen there (see the README).
-**In this PR:** No `List.of`, `Map.of`, `var`, records, switch expressions, `InputStream.readAllBytes()` and the like in an interpreted-mode fix. Features, refactorings and compiled-mode changes are `main`-only and exempt.
+### Code that may be backported compiles on Java 8
+**Rule:** A change that may be backported to `ognl-3-4-x` uses only Java 8 APIs and syntax, tests included.
+**Why:** `main` builds on Java 17 and `ognl-3-4-x` on Java 8; a backport should go over unchanged (#644, #682). Compiled mode (`ognl.enhance`, `Ognl.compileExpression`) is frozen on that branch (see the README), so changes confined to it never go there.
+**In this PR:** No `List.of`, `Map.of`, `var`, records, switch expressions, `InputStream.readAllBytes()` and the like outside compiled mode, unless the change is clearly `main`-only.
 **Follow-up:** None.
 **Example:**
 ```java
@@ -65,7 +65,7 @@ List<String> names = Arrays.asList("a", "b");
 
 ### SonarCloud findings on new code are fixed in the PR
 **Rule:** Fix what the SonarCloud quality gate reports on new code; leave pre-existing findings alone.
-**Why:** The gate must pass on every PR, and mixing old cleanups into a fix or backport makes it harder to review (#725, #726).
+**Why:** The gate must pass on every PR (see the SonarCloud section of [`CLAUDE.md`](CLAUDE.md)), and mixing old cleanups into a fix or backport makes it harder to review (#725, follow-up issue #726).
 **In this PR:** Fix the findings on the lines you added or changed. Moved code counts as new code, so wrap legacy code at the caller instead of extracting or renaming its body.
 **Follow-up:** Pre-existing findings in touched classes, as their own issue.
 **Example:** a caught exception that is neither logged nor rethrown (`java:S1166`) in your new code is fixed here; the same pattern ten methods away is a follow-up.
@@ -74,7 +74,7 @@ List<String> names = Arrays.asList("a", "b");
 **Rule:** Don't add a `boolean` parameter that switches a method between two behaviours.
 **Why:** A flag makes a method do two things and makes every caller carry a decision it didn't make.
 **In this PR:** Name the two behaviours as two methods, or lift the decision into a named step before or after the call, leaving existing signatures untouched.
-**Follow-up:** Existing flag arguments on public or protected API you didn't touch.
+**Follow-up:** Existing flag arguments you didn't add.
 **Example:**
 ```java
 // Before
@@ -88,7 +88,7 @@ Object resolveOrFail(String name)
 **Rule:** Never assign a new value to a method parameter.
 **Why:** The reader can no longer trust that a parameter holds what the caller passed.
 **In this PR:** Put the derived value in a new local and use it from there on.
-**Follow-up:** None.
+**Follow-up:** Existing reassignments on lines you didn't change.
 **Example:**
 ```java
 // Before
@@ -100,7 +100,7 @@ String trimmed = name.trim();
 ### Deprecations carry `since`, `forRemoval` and a removal issue
 **Rule:** Every deprecation is the Javadoc `@deprecated` tag, the `@Deprecated(since = "X", forRemoval = true)` annotation, and an issue to remove it in the next major version.
 **Why:** Without `forRemoval` the compiler warning is the weak one, without `since` users can't tell how long the replacement has existed, and without an issue nothing tracks the removal.
-**In this PR:** Javadoc `@deprecated since X, use {@link Y}` plus the annotation; `since` is the root `pom.xml` version without `-SNAPSHOT`. Don't name the removal version or issue in the Javadoc.
+**In this PR:** Javadoc `@deprecated since X, use {@link Y}` plus the annotation; `since` is the root `pom.xml` version without `-SNAPSHOT`. Don't name the removal version or issue in the Javadoc. On `ognl-3-4-x` (Java 8) the annotation takes no elements: use a bare `@Deprecated` with the same Javadoc.
 **Follow-up:** The removal issue for the next major version (4.0), labelled `breaking`. Existing deprecations in a touched class that lack `since` or `forRemoval`, such as those in `OgnlContext`.
 **Example:**
 ```java
@@ -120,7 +120,7 @@ public void setRoot(Object value) { ... }
 **Rule:** Don't write `// TODO(#NNN)` unless the issue exists, and prefer no TODO at all.
 **Why:** A TODO pointing at nothing tells readers a task is tracked when it isn't, and rots in place; `main` still carries TODOs from the original authors that nobody tracks.
 **In this PR:** Leave it out of the code; put the concern in the PR description.
-**Follow-up:** A real concern becomes an issue. An old TODO in a method you touched becomes an issue or is deleted.
+**Follow-up:** A real concern becomes an issue, including one raised by an old TODO in a method you touched.
 **Example:**
 ```java
 // Before
@@ -151,7 +151,7 @@ What to look for in a diff, beyond the rules above:
 - **Small, named steps.** A long method reads better as a few private methods whose names say what each step does.
 - **Types over `Object`.** Give a field or slot the type it holds instead of `Object` and a cast (#656).
 - **Names say what is decided.** A method that gates something is named for the condition it checks (#682).
-- **No hidden retention.** A cache or static map must not keep classes or class loaders alive longer than their owner (#656, #682, #765).
+- **No hidden retention.** A cache or static map must not keep classes or class loaders alive longer than their owner (#656, #682).
 - **Tests that can fail.** Assert on outcomes, so the test fails when the behaviour it names breaks.
 
 Apply these to code the PR touches. A principle violated in code the PR doesn't touch is a follow-up.
@@ -170,7 +170,7 @@ Apply these to code the PR touches. A principle violated in code the PR doesn't 
 Follow-ups are filed as GitHub issues in [orphan-oss/ognl](https://github.com/orphan-oss/ognl/issues). A draft carries:
 
 - **Title:** plain, imperative, specific (`Convert try/catch exception tests in OgnlRuntimeTest to assertThrows`). Prefix `[3.4.x]` for work on `ognl-3-4-x` only, `Compiled mode:` for a compiled-mode divergence.
-- **Label:** `improvement` for a code change, `bug` for a defect, `breaking` for a removal in the next major. Never a new label, and never the ones Renovate uses.
+- **Label:** `improvement` for a code change, `bug` for a defect, `breaking` for a removal in the next major. Never a new label, and never the ones Renovate uses (`dependencies`, `java`, `github_actions`, `automerge`).
 - **Body:** what to change, which files, why it is worth doing, and the PR it came out of.
 
 Contributors put the same text in a "Suggested follow-ups" section of their PR description, and the

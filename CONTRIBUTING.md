@@ -12,7 +12,7 @@ Thanks for helping. A few things make a pull request easy to review and merge.
 ## Pull requests
 
 - Target `main`. Fixes land on `main` first; a backport to the `ognl-3-4-x` maintenance branch is a
-  separate pull request titled `[3.4.x] ...`.
+  separate pull request titled `[3.4.x] fix: ...`.
 - Title the pull request as a conventional commit: `fix: ...`, `feat: ...`, `test: ...`, `docs: ...`.
 - Improvements that reach beyond your change go in a "Suggested follow-ups" section of the pull
   request description, not in the pull request itself.

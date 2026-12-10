@@ -46,7 +46,7 @@ principles", "Rules kept in CLAUDE.md" and "Follow-up issues". Rules and their e
 | Exception tests use `assertThrows`, never assertions in a `catch` | #772 |
 | A test fails when the fix is reverted; cover the boundaries | #644, #682, #688, #753, #590 |
 | Test names read as sentences; value ranges are `@ParameterizedTest` | #590, suite |
-| Code headed for `ognl-3-4-x` compiles on Java 8, tests included (interpreted-mode and security fixes; compiled mode is frozen there) | #682, #644, README |
+| Code that may be backported to `ognl-3-4-x` compiles on Java 8, tests included (compiled-mode changes exempt: frozen there); deprecations there use a bare `@Deprecated` | #682, #644, README |
 | SonarCloud findings on new code are fixed in the PR; pre-existing ones are follow-ups | #590, #656, #725/#726 |
 | No boolean flag arguments | maintainer's call (A) |
 | Don't reassign method parameters | maintainer's call (A) |
