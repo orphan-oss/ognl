@@ -92,6 +92,10 @@ to ask or report an issue.
  - Is stricter invocation mode a sandbox for untrusted expressions?
    - No. `MemberAccess` is the only access-control layer; the stricter-invocation list only guards against
      accidental calls to a few JDK members and is not extended for bypass reports. See [SECURITY.md](SECURITY.md).
+ - Does OGNL release cached classes on its own?
+   - No. Cached reflection data lives until `OgnlRuntime.clearCache()`. With OGNL packaged inside your application
+     (for example in `WEB-INF/lib`) nothing is needed. With OGNL on a classpath shared by several applications,
+     call `OgnlRuntime.clearCache()` when one is undeployed, so its class loader can be collected.
  - How to use the latest SNAPSHOT version?
    - Define OSS Sonatype repository in `~/.m2/settings.xml` as follows:
      ```xml

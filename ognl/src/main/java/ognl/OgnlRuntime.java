@@ -389,6 +389,13 @@ public class OgnlRuntime {
      * or are executed multiple times. Registered accessors and null handlers are kept.
      *
      * <p>
+     * Cached entries live until this is called. With OGNL on a classpath shared by several applications,
+     * call it when an application is undeployed, so its class loader can be collected. With OGNL packaged
+     * inside the application, for example in {@code WEB-INF/lib}, nothing is needed. The JDK's
+     * {@link java.beans.Introspector} keeps its own soft cache, which servlet containers flush on undeploy.
+     * </p>
+     *
+     * <p>
      * <strong>Warning:</strong> Calling this too often can be a huge performance
      * drain on your expressions - use with care.
      * </p>

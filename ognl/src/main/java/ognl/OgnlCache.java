@@ -54,6 +54,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link #newClassCache()} or {@link #newMap()}, which also records it, so {@link #clear()} cannot leave one out.
  * {@link #setClassCacheInspector(ClassCacheInspector)} reaches only the caches from
  * {@link #newClassCache(ClassCacheEntryFactory)}.
+ * <p>
+ * Entries are never released on their own, they live until {@link #clear()}. Weak keys would not release them
+ * either, because each cached value references the class of its key.
  */
 public class OgnlCache {
 
