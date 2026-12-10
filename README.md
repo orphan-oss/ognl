@@ -67,6 +67,8 @@ For more information, visit the [Tidelift resources](https://tidelift.com/subscr
 
 ## Contributing
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 If you would like to start contributing to this project please follow the following guidelines:
 - [Finding ways to contribute to open source on GitHub](https://docs.github.com/en/get-started/exploring-projects-on-github/finding-ways-to-contribute-to-open-source-on-github)
 - [First-contributions project](https://github.com/firstcontributions/first-contributions)
