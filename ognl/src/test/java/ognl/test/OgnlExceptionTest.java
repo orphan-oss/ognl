@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests {@link OgnlException}.
@@ -31,12 +32,9 @@ class OgnlExceptionTest {
 
     @Test
     void test_Throwable_Reason() {
-        try {
-            throwException();
-        } catch (OgnlException e) {
-            assertInstanceOf(NumberFormatException.class, e.getReason());
-            assertEquals("Unable to parse input string.", e.getMessage());
-        }
+        OgnlException e = assertThrows(OgnlException.class, this::throwException);
+        assertInstanceOf(NumberFormatException.class, e.getReason());
+        assertEquals("Unable to parse input string.", e.getMessage());
     }
 
     void throwException() throws OgnlException {
