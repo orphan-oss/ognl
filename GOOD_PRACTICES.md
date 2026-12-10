@@ -2,7 +2,8 @@
 
 The code conventions the maintainer checks in review, written down for contributors and the agents
 that help them. Read this before writing code. [`CLAUDE.md`](CLAUDE.md) holds the build commands and
-the parser, AST and context-root rules; [`CONTRIBUTING.md`](CONTRIBUTING.md) the pull request process.
+the parser, AST and context-root rules; [`CONTRIBUTING.md`](CONTRIBUTING.md) the pull request process;
+[`AGENTS.md`](AGENTS.md) the workflows for AI agents.
 
 Every change should fix its problem **and** leave the code it touches a little better. Each rule
 says what belongs in your pull request and what is better proposed as a follow-up, so that

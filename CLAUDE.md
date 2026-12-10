@@ -35,8 +35,9 @@ cd benchmarks && ../mvnw clean install && java -jar target/benchmarks.jar
 
 [`GOOD_PRACTICES.md`](GOOD_PRACTICES.md) holds the code conventions reviewers check; read it before writing code.
 Before pushing a branch or opening a PR, run the `reviewing-code-quality` skill on the branch and resolve its "Fix in this PR"
-items; its follow-ups go in the PR description, not the PR. Then run the security review on the final diff, routed through
-[`SECURITY.md`](SECURITY.md): a suspected vulnerability means push nothing and open no PR.
+items; its follow-ups go in the PR description, not the PR. Then follow the remaining steps of
+[`AGENTS.md` § Workflow: Before Opening a Pull Request](AGENTS.md#workflow-before-opening-a-pull-request): a security review of the
+final diff, routed through `SECURITY.md`, where a suspected vulnerability means push nothing and open no PR.
 
 ## Critical Development Rules
 

@@ -8,6 +8,7 @@ Thanks for helping. A few things make a pull request easy to review and merge.
   If you use Claude Code, run the `reviewing-code-quality` skill on your branch before opening the
   pull request and fix its "Fix in this PR" items.
 - Build and test commands are in [`CLAUDE.md`](CLAUDE.md).
+- If an AI agent helps you, point it at [`AGENTS.md`](AGENTS.md); most agents read it on their own.
 
 ## Pull requests
 
