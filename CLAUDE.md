@@ -20,8 +20,8 @@ cd benchmarks && ../mvnw clean install && java -jar target/benchmarks.jar
   exists in the source root, so they are never clobbered
 - To generate AST scaffolding for a **new** node type, uncomment `<nodePackage>*.jtree</nodePackage>`
   in `ognl/pom.xml`, build, and copy what you need out of the `ognl.jtree` package
-- There is no checked-in `ognl.jj`. It used to exist as committed JJTree output that was then
-  hand-edited, which let it drift from the `.jjt` for years (#613)
+- Don't commit an `ognl.jj`: JJTree generates it from `ognl.jjt` at build time, and a committed
+  copy drifts away from the grammar
 
 ## SonarCloud
 
