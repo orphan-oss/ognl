@@ -3,6 +3,9 @@
 ## Release notes - version 3.3.6
 * `OgnlRuntime.clearCache()` also empties the caches that used to need `clearAdditionalCache()`,
   see [#788](../../../issues/788)
+* the property lookup caches no longer grow with every name looked up: a class keeps at most 1000 names in each
+  getter and setter cache and starts over when it reaches that, and field lookups store no names,
+  see [#787](../../../issues/787)
 * stricter invocation mode refuses calls to methods of `java.lang.reflect.Method`, `Constructor` and `Field`,
   see [GHSA-crwc-vw2r-qr6m](https://github.com/orphan-oss/ognl/security/advisories/GHSA-crwc-vw2r-qr6m) (CVE-2026-113730).
   This includes harmless calls such as `#method.getName()`. The mode is on by default and can be turned off with

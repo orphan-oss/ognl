@@ -352,7 +352,6 @@ public class OgnlRuntime {
     static final ClassCache _instanceMethodCache = new ClassCacheImpl();
     static final ClassCache _invokePermissionCache = new ClassCacheImpl();
     static final ClassCache _fieldCache = new ClassCacheImpl();
-    static final List _superclasses = new ArrayList(); /* Used by fieldCache lookup */
     static final ClassCache[] _declaredMethods = new ClassCache[]{new ClassCacheImpl(), new ClassCacheImpl()};
 
     static final Map _primitiveTypes = new HashMap(101);
@@ -366,6 +365,12 @@ public class OgnlRuntime {
 
     static final Map<Method, Boolean> _methodAccessCache = new ConcurrentHashMap<Method, Boolean>();
     static final Map<Method, Boolean> _methodPermCache = new ConcurrentHashMap<Method, Boolean>();
+
+    /**
+     * A property lookup cache drops the names it holds for a class when that class reaches this many. Unknown
+     * names are cached too, so without a limit the caches grow with every name ever looked up.
+     */
+    static final int MAX_CACHED_NAMES_PER_CLASS = 1000;
 
     static final ClassPropertyMethodCache cacheSetMethod = new ClassPropertyMethodCache();
     static final ClassPropertyMethodCache cacheGetMethod = new ClassPropertyMethodCache();
@@ -573,7 +578,8 @@ public class OgnlRuntime {
     /**
      * Clears all of the cached reflection information normally used
      * to improve the speed of expressions that operate on the same classes
-     * or are executed multiple times.
+     * or are executed multiple times. Entries stay until this method is called, except that
+     * a class with 1000 cached property names in a getter or setter cache starts over there.
      *
      * <p>
      * <strong>Warning:</strong> Calling this too often can be a huge performance
@@ -605,7 +611,6 @@ public class OgnlRuntime {
         }
         synchronized(_fieldCache) {
             _fieldCache.clear();
-            _superclasses.clear();  // Used by fieldCache lookup (synchronized on _fieldCache).
         }
         synchronized(_declaredMethods[0]) {
             _declaredMethods[0].clear();
@@ -2385,50 +2390,11 @@ public class OgnlRuntime {
 
     public static Field getField(Class inClass, String name)
     {
-        Field result = null;
-
-        Object o = getFields(inClass).get(name);
-        if(o == null) {
-            synchronized (_fieldCache) {
-                o = getFields(inClass).get(name);
-
-                if (o == null) {
-                    _superclasses.clear();
-                    for (Class sc = inClass; (sc != null); sc = sc.getSuperclass()) {
-                        if ((o = getFields(sc).get(name)) == NotFound)
-                            break;
-
-                        _superclasses.add(sc);
-
-                        if ((result = (Field) o) != null)
-                            break;
-                    }
-                    /*
-                     * Bubble the found value (either cache miss or actual field) to all supeclasses
-                     * that we saw for quicker access next time.
-                     */
-                    for (int i = 0, icount = _superclasses.size(); i < icount; i++) {
-                        getFields((Class) _superclasses.get(i)).put(name, (result == null) ? NotFound : result);
-                    }
-                } else {
-                    if (o instanceof Field) {
-                        result = (Field) o;
-                    } else {
-                        if (result == NotFound)
-                            result = null;
-                    }
-                }
-            }
+        Field field = (Field) getFields(inClass).get(name);
+        for (Class c = inClass.getSuperclass(); field == null && c != null; c = c.getSuperclass()) {
+            field = (Field) getFields(c).get(name);
         }
-        else {
-            if (o instanceof Field) {
-                result = (Field) o;
-            } else {
-                if (result == NotFound)
-                    result = null;
-            }
-        }
-        return result;
+        return field;
     }
 
     /**
@@ -2723,7 +2689,7 @@ public class OgnlRuntime {
                     result = new ArrayList();
                     collectAccessors(targetClass, baseName, result, findSets);
 
-                    if (propertyCache == null) {
+                    if (propertyCache == null || propertyCache.size() >= MAX_CACHED_NAMES_PER_CLASS) {
                         cache.put(targetClass, propertyCache = new HashMap(101));
                     }
                     propertyCache.put(propertyName, result.isEmpty() ? NotFoundList : result);
@@ -4055,6 +4021,9 @@ public class OgnlRuntime {
                 if (null != old) {
                     methodsByPropertyName = old;
                 }
+            }
+            if (methodsByPropertyName.size() >= MAX_CACHED_NAMES_PER_CLASS) {
+                methodsByPropertyName.clear();
             }
             methodsByPropertyName.putIfAbsent(propertyName, (method == null? NULL_REPLACEMENT : method));
         }
