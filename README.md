@@ -1,6 +1,6 @@
 # Object-Graph Navigation Language - OGNL
 
-[![Java CI](https://github.com/jkuhnert/ognl/actions/workflows/maven.yml/badge.svg)](https://github.com/jkuhnert/ognl/actions/workflows/maven.yml)
+[![Java CI](https://github.com/orphan-oss/ognl/actions/workflows/maven.yml/badge.svg)](https://github.com/orphan-oss/ognl/actions/workflows/maven.yml)
 [![Maven Central](https://maven-badges.herokuapp.com/maven-central/ognl/ognl/badge.svg)](https://maven-badges.herokuapp.com/maven-central/ognl/ognl/)
 [![License](http://img.shields.io/:license-apache-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.html)
 
@@ -67,7 +67,7 @@ We pronounce OGNL as a word, like the last syllables of a drunken pronunciation 
                  <repositories>
                      <repository>
                          <id>oss-snapshots</id>
-                         <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
+                         <url>https://central.sonatype.com/repository/maven-snapshots/</url>
                          <layout>default</layout>
                          <snapshots>
                              <enabled>true</enabled>
