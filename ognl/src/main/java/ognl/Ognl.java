@@ -131,7 +131,17 @@ public abstract class Ognl {
             return parser.topLevelExpression();
         } catch (ParseException | TokenMgrError e) {
             throw new ExpressionSyntaxException(expression, e);
+        } catch (Error e) {
+            if (isMalformedUnicodeEscape(e)) {
+                throw new ExpressionSyntaxException(expression, e);
+            }
+            throw e;
         }
+    }
+
+    // The generated JavaCharStream throws a plain Error for this, and for a failure to grow its buffer.
+    private static boolean isMalformedUnicodeEscape(Error e) {
+        return e.getMessage() != null && e.getMessage().startsWith("Invalid escape character");
     }
 
     /**
