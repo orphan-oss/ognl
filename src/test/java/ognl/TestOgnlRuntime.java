@@ -23,6 +23,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class TestOgnlRuntime extends TestCase {
 
+    private static final boolean SECURITY_MANAGER_AVAILABLE = OgnlRuntime.detectMajorJavaVersion() < 18;
+
 
     private Map context;
 
@@ -189,9 +191,9 @@ public class TestOgnlRuntime extends TestCase {
 
     public void test_Call_Method_In_JDK_Sandbox()
             throws Exception {
-        if (OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
-            System.out.println("OGNL SecurityManager sandbox disabled by JVM option.  Skipping test_Call_Method_In_JDK_Sandbox() -invocation test.");
-            return;  // JVM option was set to disable sandbox, do not attempt invocation.
+        if (!SECURITY_MANAGER_AVAILABLE || OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
+            System.out.println("OGNL SecurityManager sandbox unavailable or disabled.  Skipping test_Call_Method_In_JDK_Sandbox() invocation test.");
+            return;
         }
 
         OgnlContext context = (OgnlContext) this.context;
@@ -223,9 +225,9 @@ public class TestOgnlRuntime extends TestCase {
 
     public void test_Call_Method_In_JDK_Sandbox_Thread_Safety()
             throws Exception {
-        if (OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
-            System.out.println("OGNL SecurityManager sandbox disabled by JVM option.  Skipping test_Call_Method_In_JDK_Sandbox_Thread_Safety() invocation test.");
-            return;  // JVM option was set to disable sandbox, do not attempt invocation.
+        if (!SECURITY_MANAGER_AVAILABLE || OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
+            System.out.println("OGNL SecurityManager sandbox unavailable or disabled.  Skipping test_Call_Method_In_JDK_Sandbox_Thread_Safety() invocation test.");
+            return;
         }
 
         final OgnlContext context = (OgnlContext) this.context;
@@ -295,9 +297,9 @@ public class TestOgnlRuntime extends TestCase {
 
     public void test_Disable_JDK_Sandbox()
             throws Exception {
-        if (OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
-            System.out.println("OGNL SecurityManager sandbox disabled by JVM option.  Skipping test_Disable_JDK_Sandbox() invocation test.");
-            return;  // JVM option was set to disable sandbox, do not attempt invocation.
+        if (!SECURITY_MANAGER_AVAILABLE || OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
+            System.out.println("OGNL SecurityManager sandbox unavailable or disabled.  Skipping test_Disable_JDK_Sandbox() invocation test.");
+            return;
         }
 
         OgnlContext context = (OgnlContext) this.context;
@@ -369,9 +371,9 @@ public class TestOgnlRuntime extends TestCase {
 
     public void test_Exit_JDK_Sandbox()
             throws Exception {
-        if (OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
-            System.out.println("OGNL SecurityManager sandbox disabled by JVM option.  Skipping test_Exit_JDK_Sandbox() invocation test.");
-            return;  // JVM option was set to disable sandbox, do not attempt invocation.
+        if (!SECURITY_MANAGER_AVAILABLE || OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
+            System.out.println("OGNL SecurityManager sandbox unavailable or disabled.  Skipping test_Exit_JDK_Sandbox() invocation test.");
+            return;
         }
 
         OgnlContext context = (OgnlContext) this.context;
@@ -402,9 +404,9 @@ public class TestOgnlRuntime extends TestCase {
 
     public void test_Call_Method_In_JDK_Sandbox_Privileged()
             throws Exception {
-        if (OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
-            System.out.println("OGNL SecurityManager sandbox disabled by JVM option.  Skipping test_Call_Method_In_JDK_Sandbox_Privileged() invocation test.");
-            return;  // JVM option was set to disable sandbox, do not attempt invocation.
+        if (!SECURITY_MANAGER_AVAILABLE || OgnlRuntime.getDisableOgnlSecurityManagerOnInitValue() == true) {
+            System.out.println("OGNL SecurityManager sandbox unavailable or disabled.  Skipping test_Call_Method_In_JDK_Sandbox_Privileged() invocation test.");
+            return;
         }
 
         OgnlContext context = (OgnlContext) this.context;
