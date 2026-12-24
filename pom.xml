@@ -1,12 +1,6 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <parent>
-        <groupId>org.sonatype.oss</groupId>
-        <artifactId>oss-parent</artifactId>
-        <version>9</version>
-    </parent>
-
     <groupId>ognl</groupId>
     <artifactId>ognl</artifactId>
     <packaging>jar</packaging>
@@ -14,9 +8,17 @@
     <name>OGNL - Object Graph Navigation Library</name>
     <description>OGNL - Object Graph Navigation Library</description>
 
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+        <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+        <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+    </properties>
+
     <inceptionYear>1997</inceptionYear>
 
-    <url>https://github.com/jkuhnert/ognl/</url>
+    <url>https://github.com/orphan-oss/ognl/</url>
 
     <licenses>
         <license>
@@ -27,9 +29,9 @@
     </licenses>
 
     <scm>
-        <connection>scm:git:git@github.com:jkuhnert/ognl.git</connection>
-        <url>git@github.com:jkuhnert/ognl.git</url>
-        <developerConnection>scm:git:git@github.com:jkuhnert/ognl.git</developerConnection>
+        <connection>scm:git:git@github.com:orphan-oss/ognl.git</connection>
+        <url>git@github.com:orphan-oss/ognl.git</url>
+        <developerConnection>scm:git:git@github.com:orphan-oss/ognl.git</developerConnection>
     </scm>
 
     <organization>
@@ -38,8 +40,8 @@
     </organization>
 
     <issueManagement>
-        <system>jira</system>
-        <url>http://jira.opensymphony.com/browse/OGNL</url>
+        <system>GitHub Issues</system>
+        <url>https://github.com/orphan-oss/ognl/issues</url>
     </issueManagement>
 
     <developers>
@@ -168,6 +170,30 @@
                 <artifactId>maven-clean-plugin</artifactId>
                 <version>3.4.1</version>  <!-- Most recent 2.x available -->
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <version>${maven-deploy-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-release-plugin</artifactId>
+                <version>${maven-release-plugin.version}</version>
+                <configuration>
+                    <releaseProfiles>release</releaseProfiles>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>${central-publishing-maven-plugin.version}</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central</publishingServerId>
+                    <autoPublish>true</autoPublish>
+                    <waitUntil>published</waitUntil>
+                </configuration>
+            </plugin>
         </plugins>
 
         <defaultGoal>install</defaultGoal>
@@ -175,6 +201,28 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <defaultGoal>deploy</defaultGoal>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>${maven-gpg-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>javacc-generate</id>
             <build>
