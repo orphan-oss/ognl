@@ -55,8 +55,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link #setClassCacheInspector(ClassCacheInspector)} reaches only the caches from
  * {@link #newClassCache(ClassCacheEntryFactory)}.
  * <p>
- * Entries are never released on their own, they live until {@link #clear()}. Weak keys would not release them
- * either, because each cached value references the class of its key.
+ * Classes are never released on their own, their entries live until {@link #clear()}. Weak keys would not release
+ * them either, because each cached value references the class of its key. The property lookup caches hold
+ * about 1000 names for one class at most, then start over for that class.
  */
 public class OgnlCache {
 
