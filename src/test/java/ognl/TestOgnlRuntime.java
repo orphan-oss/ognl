@@ -1,6 +1,7 @@
 package ognl;
 
 import junit.framework.TestCase;
+import org.junit.function.ThrowingRunnable;
 import org.ognl.test.objects.*;
 
 import java.beans.PropertyDescriptor;
@@ -17,6 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.Assert.assertThrows;
 
 /**
  * Tests various methods / functionality of {@link ognl.OgnlRuntime}.
@@ -894,5 +897,70 @@ public class TestOgnlRuntime extends TestCase {
             assertEquals("ognl.TestOgnlRuntime$SimpleFieldClass.address", e.getMessage());
             assertEquals("1 Glen st", simpleField.address);
         }
+    }
+
+    /**
+     * Test that stricter invocation mode blocks the reflection-proxy bypass: the core reflection
+     * entry points (Method.invoke, Constructor.newInstance, Field.get) must be blocked, otherwise
+     * a blocked class such as ProcessBuilder can be reached indirectly
+     * (e.g. {@code #methods[i].invoke(#pb, null)}).
+     */
+    public void test_Stricter_Invocation_Blocks_Reflection_Proxy() throws Exception {
+        if (OgnlRuntime.getUseStricterInvocationValue()) {
+            // Method.invoke(...) — the primary bypass vector reported against 3.4.11.
+            final Method lengthMethod = String.class.getMethod("length");
+            final Method invokeMethod = Method.class.getMethod("invoke", Object.class, Object[].class);
+            try {
+                OgnlRuntime.invokeMethod(lengthMethod, invokeMethod, new Object[]{"test", new Object[0]});
+                fail("Should have blocked Method.invoke as a reflection proxy");
+            } catch (IllegalAccessException iae) {
+                // Expected: stricter invocation mode blocks java.lang.reflect.Method
+            }
+
+            // Constructor.newInstance(...) — reflective object creation.
+            final java.lang.reflect.Constructor<String> stringCtor = String.class.getConstructor();
+            final Method newInstanceMethod = java.lang.reflect.Constructor.class.getMethod("newInstance", Object[].class);
+            try {
+                OgnlRuntime.invokeMethod(stringCtor, newInstanceMethod, new Object[]{new Object[0]});
+                fail("Should have blocked Constructor.newInstance as a reflection proxy");
+            } catch (IllegalAccessException iae) {
+                // Expected: stricter invocation mode blocks java.lang.reflect.Constructor
+            }
+
+            // Field.get(...) — reflective field access.
+            final Field outField = System.class.getField("out");
+            final Method fieldGetMethod = Field.class.getMethod("get", Object.class);
+            try {
+                OgnlRuntime.invokeMethod(outField, fieldGetMethod, new Object[]{null});
+                fail("Should have blocked Field.get as a reflection proxy");
+            } catch (IllegalAccessException iae) {
+                // Expected: stricter invocation mode blocks java.lang.reflect.Field
+            }
+        }
+    }
+
+    public void test_Stricter_Invocation_Blocks_Reflection_In_Expressions() throws Exception {
+        if (!OgnlRuntime.getUseStricterInvocationValue()) {
+            return;
+        }
+        context.put("m", String.class.getMethod("length"));
+
+        assertRefusedByStricterInvocation("#sb=new java.lang.StringBuilder(\"x\"), "
+                + "#methods=@java.lang.StringBuilder@class.getMethods(), "
+                + "#names=#methods.{ #this.getName() }, "
+                + "#i=#names.indexOf(\"length\"), "
+                + "#methods[#i].invoke(#sb, null)");
+        assertRefusedByStricterInvocation("#m.getName()");
+        assertRefusedByStricterInvocation("#m.invoke(\"abc\", null)");
+        assertEquals("java.lang.String", Ognl.getValue("@java.lang.String@class.getName()", context, (Object) null));
+    }
+
+    private void assertRefusedByStricterInvocation(final String expression) {
+        OgnlException e = assertThrows(expression, OgnlException.class, new ThrowingRunnable() {
+            public void run() throws Throwable {
+                Ognl.getValue(expression, context, (Object) null);
+            }
+        });
+        assertTrue("Unexpected reason: " + e.getReason(), e.getReason() instanceof IllegalAccessException);
     }
 }
