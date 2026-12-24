@@ -60,6 +60,9 @@ final class PropertyResolution {
         Resolved resolved = byName.get(propertyName);
         if (resolved == null) {
             resolved = new Resolved(resolve(targetClass, propertyName, kind));
+            if (byName.size() >= OgnlRuntime.MAX_CACHED_NAMES_PER_CLASS) {
+                byName.clear();
+            }
             Resolved raced = byName.putIfAbsent(propertyName, resolved);
             if (raced != null) {
                 resolved = raced;
