@@ -375,6 +375,12 @@ public class OgnlRuntime {
     static SecurityManager securityManager = System.getSecurityManager();
     static final EvaluationPool _evaluationPool = new EvaluationPool();
 
+    /**
+     * A property lookup cache drops the names it holds for a class when that class reaches this many. Unknown
+     * names are cached too, so without a limit the caches grow with every name ever looked up.
+     */
+    static final int MAX_CACHED_NAMES_PER_CLASS = 1000;
+
     static final ClassPropertyMethodCache cacheSetMethod = new ClassPropertyMethodCache();
     static final ClassPropertyMethodCache cacheGetMethod = new ClassPropertyMethodCache();
     static final ClassPropertyMethodCache cacheReadMethod = new ClassPropertyMethodCache();
@@ -484,6 +490,8 @@ public class OgnlRuntime {
      * Clears all of the cached reflection information normally used
      * to improve the speed of expressions that operate on the same classes
      * or are executed multiple times. Registered accessors and null handlers are kept.
+     * Entries stay until this method is called, except that a class with 1000 cached property names in a
+     * property lookup cache starts over there.
      *
      * <p>
      * <strong>Warning:</strong> Calling this too often can be a huge performance
@@ -3368,6 +3376,9 @@ public class OgnlRuntime {
                 if (null != old) {
                     methodsByPropertyName = old;
                 }
+            }
+            if (methodsByPropertyName.size() >= MAX_CACHED_NAMES_PER_CLASS) {
+                methodsByPropertyName.clear();
             }
             methodsByPropertyName.putIfAbsent(propertyName, (method == null ? NULL_REPLACEMENT : method));
         }
