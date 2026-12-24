@@ -1,6 +1,6 @@
 # Version Notes
 
-## Release notes - version 3.3.6
+## Release notes - version 3.3.6 (2026-12-24)
 * `OgnlRuntime.clearCache()` also empties the caches that used to need `clearAdditionalCache()`,
   see [#788](../../../issues/788)
 * the property lookup caches no longer grow with every name looked up: a class keeps at most 1000 names in each
@@ -14,7 +14,8 @@
   `OgnlRuntime.hasGetProperty` no longer reports a static field as readable, unless there is a setter or getter,
   see [#789](../../../issues/789)
 * updates javassist to 3.30.2-GA
-* a number literal that is out of range throws `ExpressionSyntaxException` instead of `NumberFormatException`.
+* an integer or `BigDecimal` literal that is out of range throws `ExpressionSyntaxException` instead of
+  `NumberFormatException`.
   A `BigDecimal` literal whose scale is outside -10000..10000, such as `1e10001b`, is now refused as well,
   see [#790](../../../issues/790)
 
