@@ -1,5 +1,12 @@
 # Version Notes
 
+## Release notes - version 3.3.6
+* stricter invocation mode refuses calls to methods of `java.lang.reflect.Method`, `Constructor` and `Field`,
+  see [GHSA-crwc-vw2r-qr6m](https://github.com/orphan-oss/ognl/security/advisories/GHSA-crwc-vw2r-qr6m) (CVE-2026-113730).
+  This includes harmless calls such as `#method.getName()`. The mode is on by default and can be turned off with
+  `-Dognl.UseStricterInvocation=false`
+* updates javassist to 3.30.2-GA
+
 ## Release notes - version 3.3.2 (2022-01-09)
 * Avoid illegal reflective access when possible and use public method, see [#144](../../../pull/144) -
   thanks to harawata
