@@ -2541,6 +2541,67 @@ public class OgnlRuntime {
     }
 
     /**
+     * Whether a write of the field {@code propertyName} can succeed. {@link #setFieldValue} refuses a static or
+     * final field, which leaves only a setter that {@link #getSetMethod} is too strict to find.
+     */
+    private static boolean hasSettableField(OgnlContext context, Object target, Class inClass, String propertyName)
+    {
+        if (!hasField(context, target, inClass, propertyName)) {
+            return false;
+        }
+        final int fModifiers = getField(inClass, propertyName).getModifiers();
+
+        return (!Modifier.isStatic(fModifiers) && !Modifier.isFinal(fModifiers))
+                || hasLooselyNamedSetter(context, target, inClass, propertyName);
+    }
+
+    /**
+     * Whether a read of the field {@code propertyName} can succeed. {@link #getFieldValue} refuses a static
+     * field, which leaves only a getter that {@link #getGetMethod} is too strict to find.
+     */
+    private static boolean hasReadableField(OgnlContext context, Object target, Class inClass, String propertyName)
+    {
+        if (!hasField(context, target, inClass, propertyName)) {
+            return false;
+        }
+
+        return !Modifier.isStatic(getField(inClass, propertyName).getModifiers())
+                || hasLooselyNamedGetter(context, target, inClass, propertyName);
+    }
+
+    private static boolean hasLooselyNamedSetter(OgnlContext context, Object target, Class inClass, String propertyName)
+    {
+        for (Method method : inClass.getMethods()) {
+            String name = method.getName();
+            boolean named = name.equalsIgnoreCase(propertyName) || name.equalsIgnoreCase(SET_PREFIX + propertyName);
+            if (named && !name.startsWith(GET_PREFIX) && isAccessorAccessible(context, target, method, 1, propertyName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasLooselyNamedGetter(OgnlContext context, Object target, Class inClass, String propertyName)
+    {
+        for (Method method : inClass.getMethods()) {
+            String name = method.getName();
+            boolean named = name.equalsIgnoreCase(propertyName) || name.equalsIgnoreCase(GET_PREFIX + propertyName)
+                    || name.equalsIgnoreCase(IS_PREFIX + propertyName) || name.equalsIgnoreCase("has" + propertyName);
+            if (named && !name.startsWith(SET_PREFIX) && isAccessorAccessible(context, target, method, 0, propertyName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAccessorAccessible(OgnlContext context, Object target, Method method, int parameterCount,
+                                                String propertyName)
+    {
+        return method.getParameterTypes().length == parameterCount && isMethodCallable_BridgeOrNonSynthetic(method)
+                && isMethodAccessible(context, target, method, propertyName);
+    }
+
+    /**
      * Method name is getStaticField(), but actually behaves more like "getStaticFieldValue()".
      * <p>
      * Typical usage: Returns the value (not the actual {@link Field}) for the given (static) fieldName.
@@ -2971,7 +3032,7 @@ public class OgnlRuntime {
         Class targetClass = (target == null) ? null : target.getClass();
         String name = oname.toString();
 
-        return hasGetMethod(context, target, targetClass, name) || hasField(context, target, targetClass, name);
+        return hasGetMethod(context, target, targetClass, name) || hasReadableField(context, target, targetClass, name);
     }
 
     public static final boolean hasSetProperty(OgnlContext context, Object target, Object oname)
@@ -2980,7 +3041,7 @@ public class OgnlRuntime {
         Class targetClass = (target == null) ? null : target.getClass();
         String name = oname.toString();
 
-        return hasSetMethod(context, target, targetClass, name) || hasField(context, target, targetClass, name);
+        return hasSetMethod(context, target, targetClass, name) || hasSettableField(context, target, targetClass, name);
     }
 
     private static final boolean indexMethodCheck(List methods)
