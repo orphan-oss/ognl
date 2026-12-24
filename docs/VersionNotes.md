@@ -6,6 +6,9 @@
   This includes harmless calls such as `#method.getName()`. The mode is on by default and can be turned off with
   `-Dognl.UseStricterInvocation=false`
 * updates javassist to 3.30.2-GA
+* a number literal that is out of range throws `ExpressionSyntaxException` instead of `NumberFormatException`.
+  A `BigDecimal` literal whose scale is outside -10000..10000, such as `1e10001b`, is now refused as well,
+  see [#790](../../../issues/790)
 
 ## Release notes - version 3.3.2 (2022-01-09)
 * Avoid illegal reflective access when possible and use public method, see [#144](../../../pull/144) -
