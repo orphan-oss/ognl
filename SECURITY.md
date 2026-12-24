@@ -7,10 +7,13 @@ Use only the supported versions
 | Version | Supported          |
 | ------- | ------------------ |
 | 3.4.x   | :white_check_mark: |
-| 3.3.x   | :x:                |
+| 3.3.x   | :white_check_mark: |
 | 3.2.x   | :x:                |
 | 3.1.x   | :x:                |
 | 3.0.x   | :x:                |
+
+3.3.x is supported until 2027-06-30, for applications that can't move to 3.4.x yet, such as those on Apache Struts 6.x.
+`NodeGuard`, described below, is available from 3.4.18 and not on 3.3.x, where `MemberAccess` is the only control.
 
 ## Security model
 

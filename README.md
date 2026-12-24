@@ -43,16 +43,18 @@ We pronounce OGNL as a word, like the last syllables of a drunken pronunciation 
 | ------ | ------- | ---- | -------- |
 | `main` | 3.5.x | 17 | all development |
 | `ognl-3-4-x` | 3.4.x | 8 | security fixes and interpreted-mode bug fixes |
+| `ognl-3-3-x` | 3.3.x | 8 | security fixes and fixes needed by Apache Struts 6.x, until 2027-06-30 |
 
-Compiled mode (`Ognl.compileExpression` and the `ognl.enhance` package) is frozen on 3.4.x. It has known
+Compiled mode (`Ognl.compileExpression` and the `ognl.enhance` package) is frozen on 3.3.x and 3.4.x. It has known
 divergences from interpreted mode in arithmetic, mostly result types and operator precedence, such as
 [#722](https://github.com/orphan-oss/ognl/issues/722) and [#727](https://github.com/orphan-oss/ognl/issues/727), and
 those are fixed on 3.5.x only. A project that evaluates through `Ognl.getValue` or `Ognl.parseExpression` is not
-affected. A project that compiles expressions on 3.4.x should treat the result as best effort, or move to 3.5.x.
+affected. A project that compiles expressions on 3.3.x or 3.4.x should treat the result as best effort, or move to 3.5.x.
 
-Compiled mode is opt-in and experimental on both lines. From 3.5.0 and 3.4.18 javassist is an optional dependency:
+Compiled mode is experimental on all lines. From 3.5.0 and 3.4.18 javassist is an optional dependency:
 a project that calls `Ognl.compileExpression` must declare `org.javassist:javassist` itself. Without it,
 `compileExpression` throws an `OgnlException`, and everything else works as before.
+On 3.3.x javassist stays a regular dependency.
 
 ## Apache Commons OGNL project
 
