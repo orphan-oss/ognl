@@ -615,15 +615,12 @@ public class OgnlRuntime {
         }
         _methodAccessCache.clear();
         _methodPermCache.clear();
+        clearAdditionalCache();
     }
 
     /**
-     * Clears some additional caches used by OgnlRuntime.  The existing {@link OgnlRuntime#clearCache()}
-     * clears the standard reflection-related caches, but some applications may have need to clear
-     * the additional caches as well.
-     *
-     * Clearing the additional caches may have greater impact than the {@link OgnlRuntime#clearCache()}
-     * method so it should only be used when the normal cache clear is insufficient.
+     * Clears only the caches of getter and setter lookups and of generic method parameter types.
+     * {@link OgnlRuntime#clearCache()} clears them too, so there is no need to call both.
      *
      * <p>
      * <strong>Warning:</strong> Calling this method too often can be a huge performance
