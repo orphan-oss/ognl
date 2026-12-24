@@ -7,6 +7,9 @@
   see [GHSA-crwc-vw2r-qr6m](https://github.com/orphan-oss/ognl/security/advisories/GHSA-crwc-vw2r-qr6m) (CVE-2026-113730).
   This includes harmless calls such as `#method.getName()`. The mode is on by default and can be turned off with
   `-Dognl.UseStricterInvocation=false`
+* `OgnlRuntime.hasSetProperty` no longer reports a static or final field as writable, and
+  `OgnlRuntime.hasGetProperty` no longer reports a static field as readable, unless there is a setter or getter,
+  see [#789](../../../issues/789)
 * updates javassist to 3.30.2-GA
 
 ## Release notes - version 3.3.2 (2022-01-09)
