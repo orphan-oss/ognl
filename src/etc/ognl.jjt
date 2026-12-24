@@ -493,21 +493,27 @@ TOKEN_MGR_DECLS:
             base = (s.length() > 1 && (s.charAt(1) == 'x' || s.charAt(1) == 'X'))? 16 : 8;
         if ( base == 16 )
             s = s.substring(2); // Trim the 0x off the front
-        switch ( s.charAt(s.length()-1) ) {
-            case 'l': case 'L':
-                result = Long.valueOf( s.substring(0,s.length()-1), base );
-                break;
+        try {
+            switch ( s.charAt(s.length()-1) ) {
+                case 'l': case 'L':
+                    result = Long.valueOf( s.substring(0,s.length()-1), base );
+                    break;
 
-            case 'h': case 'H':
-                result = new BigInteger( s.substring(0,s.length()-1), base );
-                break;
+                case 'h': case 'H':
+                    result = new BigInteger( s.substring(0,s.length()-1), base );
+                    break;
 
-            default:
-                result = Integer.valueOf( s, base );
-                break;
+                default:
+                    result = Integer.valueOf( s, base );
+                    break;
+            }
+        } catch ( NumberFormatException e ) {
+            throw literalOutOfRange( "Integer", e.getMessage() );
         }
         return result;
     }
+
+    private static final int MAX_BIG_DECIMAL_LITERAL_SCALE = 10000;
 
     private Object makeFloat()
     {
@@ -517,12 +523,27 @@ TOKEN_MGR_DECLS:
                 return Float.valueOf( s );
 
             case 'b': case 'B':
-                return new BigDecimal( s.substring(0,s.length()-1) );
+                BigDecimal b;
+                try {
+                    b = new BigDecimal( s.substring(0,s.length()-1) );
+                } catch ( NumberFormatException e ) {
+                    throw literalOutOfRange( "Floating-point", e.getMessage() );
+                }
+                if ( b.scale() > MAX_BIG_DECIMAL_LITERAL_SCALE || b.scale() < -MAX_BIG_DECIMAL_LITERAL_SCALE )
+                    throw literalOutOfRange( "Floating-point", "scale " + b.scale() + " is outside -" + MAX_BIG_DECIMAL_LITERAL_SCALE + ".." + MAX_BIG_DECIMAL_LITERAL_SCALE );
+                return b;
 
             case 'd': case 'D':
             default:
                 return Double.valueOf( s );
         }
+    }
+
+    /** TokenMgrError takes no cause, so the original detail goes into the message. */
+    private TokenMgrError literalOutOfRange( String kind, String detail )
+    {
+        return new TokenMgrError( kind + " literal out of range: " + image
+                + (detail == null ? "" : " (" + detail + ")"), TokenMgrError.LEXICAL_ERROR );
     }
 }
 

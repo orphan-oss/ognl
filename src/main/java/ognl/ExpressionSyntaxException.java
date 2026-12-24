@@ -32,7 +32,10 @@ package ognl;
 
 
 /**
- * Exception thrown if a malformed OGNL expression is encountered.
+ * Exception thrown if a malformed OGNL expression is encountered, including a numeric literal
+ * that is out of range: an integer that does not fit its type, or a {@code BigDecimal} literal
+ * that cannot be parsed or whose scale exceeds &plusmn;10000. In that case {@link #getReason()} is a
+ * {@link TokenMgrError}, not a {@link NumberFormatException}.
  * 
  * @author Luke Blanshard (blanshlu@netscape.net)
  * @author Drew Davidson (drew@ognl.org)
