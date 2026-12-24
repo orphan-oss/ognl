@@ -162,7 +162,8 @@ public abstract class Ognl
      *            the OGNL expression to be parsed
      * @return a tree representation of the expression
      * @throws ExpressionSyntaxException
-     *             if the expression is malformed
+     *             if the expression is malformed, including an integer literal that is out of range
+     *             or a {@code BigDecimal} literal whose scale exceeds &plusmn;10000
      * @throws OgnlException
      *             if there is a pathological environmental problem
      */

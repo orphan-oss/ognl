@@ -8,6 +8,9 @@
 * `OgnlRuntime.hasSetProperty` no longer reports a static or final field as writable, and
   `OgnlRuntime.hasGetProperty` no longer reports a static field as readable, unless there is a setter or getter,
   see [#789](../../../issues/789)
+* a number literal that is out of range throws `ExpressionSyntaxException` instead of `NumberFormatException`.
+  A `BigDecimal` literal whose scale is outside -10000..10000, such as `1e10001b`, is now refused as well,
+  see [#790](../../../issues/790)
 * `OgnlRuntime.clearCache()` also empties the caches that used to need `clearAdditionalCache()`,
   see [#788](../../../issues/788)
 * updates javassist to 3.30.2-GA
