@@ -3750,7 +3750,7 @@ public class OgnlRuntime {
             }
             // try again on pure class
 
-            Method[] cmethods = target.getClass().getMethods();
+            Method[] cmethods = target.getMethods();
             for (int i = 0; i < cmethods.length; i++) {
                 // Consider bridge methods as callable (also) for Write methods.
                 if (!isMethodCallable_BridgeOrNonSynthetic(cmethods[i])) {
@@ -3762,9 +3762,8 @@ public class OgnlRuntime {
                      || cmethods[i].getName().toLowerCase().equals("set" + name.toLowerCase()))
                     && !cmethods[i].getName().startsWith("get")) {
 
-                    Method m = methods[i].getMethod();
-                    if (!candidates.contains(m))
-                        candidates.add(m);
+                    if (!containsSameSignature(candidates, cmethods[i]))
+                        candidates.add(cmethods[i]);
                 }
             }
 
@@ -3801,6 +3800,19 @@ public class OgnlRuntime {
         }
 
         return null;
+    }
+
+    /**
+     * Tells whether {@code methods} already holds a method with the name and parameter types of {@code method},
+     * such as the non-bridge counterpart of a bridge method.
+     */
+    private static boolean containsSameSignature(List<Method> methods, Method method)
+    {
+        for (Method m : methods) {
+            if (m.getName().equals(method.getName()) && Arrays.equals(m.getParameterTypes(), method.getParameterTypes()))
+                return true;
+        }
+        return false;
     }
 
     public static PropertyDescriptor getProperty(Class target, String name)

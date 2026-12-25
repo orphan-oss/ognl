@@ -745,6 +745,25 @@ public class TestOgnlRuntime extends TestCase {
     }
 
     /**
+     * A name that matches only a method of {@code java.lang.Class} must not return a method of the bean.
+     */
+    public void testGetWriteMethodIgnoresMethodsOfClass() {
+        assertEquals("setFoo", OgnlRuntime.getWriteMethod(WriteMethodBean.class, "foo").getName());
+        assertEquals("other", OgnlRuntime.getWriteMethod(WriteMethodBean.class, "other").getName());
+        assertNull(OgnlRuntime.getWriteMethod(WriteMethodBean.class, "isInstance"));
+        assertNull(OgnlRuntime.getWriteMethod(WriteMethodBean.class, "forName"));
+        assertNull(OgnlRuntime.getWriteMethod(WriteMethodBean.class, "cast"));
+    }
+
+    public static class WriteMethodBean {
+        public void setFoo(String s) {
+        }
+
+        public void other(int i) {
+        }
+    }
+
+    /**
      * Public class for "is callable" method tests.
      */
     public static class SimplePublicClass {
