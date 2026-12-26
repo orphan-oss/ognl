@@ -33,10 +33,13 @@ class UnicodeEscapeTest {
     @ValueSource(strings = {
             "'\\u00zz'",
             "\"\\u00zz\"",
+            "`\\u00zz`",
             "\\u00zz",
             "name + \\u00zz",
             "'\\uuzzzz'",
+            "'\\u004'",
             "'\\u00",
+            "\\u004",
             "\\u"
     })
     void malformedEscapeIsASyntaxError(String expression) {
@@ -55,6 +58,11 @@ class UnicodeEscapeTest {
     @Test
     void validEscapeIsStillDecoded() throws Exception {
         assertEquals("Ab", Ognl.getValue("'\\u0041\\uu0062'", new Object()));
+    }
+
+    @Test
+    void escapedBackslashBeforeUIsNotAUnicodeEscape() throws Exception {
+        assertEquals("\\u00zz", Ognl.getValue("\"\\\\u00zz\"", new Object()));
     }
 
     @Test
