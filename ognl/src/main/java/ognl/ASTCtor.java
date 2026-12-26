@@ -19,6 +19,7 @@
 package ognl;
 
 import ognl.enhance.ExpressionCompiler;
+import ognl.enhance.UnsupportedCompilationException;
 
 import java.io.Serial;
 import java.lang.reflect.Array;
@@ -305,7 +306,11 @@ public class ASTCtor<C extends OgnlContext<C>> extends SimpleNode<C> {
     }
 
     public String toSetSourceString(C context, Object target) {
-        return "";
+        // As a link of a chain the setter has to construct the object first, just like the getter.
+        if (!(parent instanceof ASTChain) || parent.jjtGetChild(parent.jjtGetNumChildren() - 1) == this) {
+            throw new UnsupportedCompilationException("Can't assign to a constructor call.");
+        }
+        return toGetSourceString(context, target);
     }
 
     @Override
