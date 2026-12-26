@@ -63,6 +63,9 @@ import java.util.Map;
  */
 public abstract class Ognl {
 
+    // Matched by message because JavaCharStream throws a plain Error for a failed buffer resize too.
+    private static final String MALFORMED_UNICODE_ESCAPE = "Invalid escape character";
+
     private static volatile Integer expressionMaxLength = null;
     private static volatile Boolean expressionMaxLengthFrozen = Boolean.FALSE;
 
@@ -140,7 +143,16 @@ public abstract class Ognl {
             return parser.topLevelExpression();
         } catch (ParseException | TokenMgrError e) {
             throw new ExpressionSyntaxException(expression, e);
+        } catch (Error e) {
+            if (isMalformedUnicodeEscape(e)) {
+                throw new ExpressionSyntaxException(expression, e);
+            }
+            throw e;
         }
+    }
+
+    private static boolean isMalformedUnicodeEscape(Error e) {
+        return e.getMessage() != null && e.getMessage().startsWith(MALFORMED_UNICODE_ESCAPE);
     }
 
     /**
