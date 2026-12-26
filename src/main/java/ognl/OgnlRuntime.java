@@ -3748,31 +3748,6 @@ public class OgnlRuntime {
                 if (mm != null)
                     return mm.mMethod;
             }
-            // try again on pure class
-
-            Method[] cmethods = target.getClass().getMethods();
-            for (int i = 0; i < cmethods.length; i++) {
-                // Consider bridge methods as callable (also) for Write methods.
-                if (!isMethodCallable_BridgeOrNonSynthetic(cmethods[i])) {
-                    continue;
-                }
-
-                if ((cmethods[i].getName().equalsIgnoreCase(name)
-                     || cmethods[i].getName().toLowerCase().equals(name.toLowerCase())
-                     || cmethods[i].getName().toLowerCase().equals("set" + name.toLowerCase()))
-                    && !cmethods[i].getName().startsWith("get")) {
-
-                    Method m = methods[i].getMethod();
-                    if (!candidates.contains(m))
-                        candidates.add(m);
-                }
-            }
-
-            if (!candidates.isEmpty()) {
-                MatchingMethod mm = findBestMethod(candidates, target, name, argClasses);
-                if (mm != null)
-                    return mm.mMethod;
-            }
             // try one last time adding a set to beginning
 
             if (!name.startsWith("set")) {
