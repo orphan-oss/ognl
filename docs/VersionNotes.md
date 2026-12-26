@@ -1,9 +1,5 @@
 # Version Notes
 
-## Release notes - version 3.3.7
-* a malformed unicode escape, such as `'\u00zz'`, throws `ExpressionSyntaxException` instead of `java.lang.Error`,
-  see [#799](../../../issues/799)
-
 ## Release notes - version 3.3.6 (2026-12-24)
 * `OgnlRuntime.clearCache()` also empties the caches that used to need `clearAdditionalCache()`,
   see [#788](../../../issues/788)
