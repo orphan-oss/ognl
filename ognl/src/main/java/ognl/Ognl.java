@@ -122,6 +122,7 @@ public abstract class Ognl {
      *                                   literal that is out of range for its type
      * @throws OgnlException             if there is a pathological environmental problem
      */
+    @SuppressWarnings("java:S1181")
     public static Object parseExpression(String expression) throws OgnlException {
         final Integer currentExpressionMaxLength = Ognl.expressionMaxLength;  // Limit access to the volatile variable to a single operation
         if (currentExpressionMaxLength != null && expression != null && expression.length() > currentExpressionMaxLength) {
