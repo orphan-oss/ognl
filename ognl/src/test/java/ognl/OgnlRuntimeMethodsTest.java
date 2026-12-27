@@ -162,6 +162,44 @@ class OgnlRuntimeMethodsTest {
         assertEquals("isNotAvailable", m.getName());
     }
 
+    @SuppressWarnings("unused")
+    static class SameScoreGetters {
+        public boolean isFlag() {
+            return true;
+        }
+
+        public boolean getFlag() {
+            return false;
+        }
+    }
+
+    @Test
+    void test_Get_Read_Method_Same_Score_Without_Arguments() {
+        Method m = OgnlRuntime.getReadMethod(SameScoreGetters.class, "flag");
+        assertNotNull(m);
+
+        assertTrue(Arrays.asList("isFlag", "getFlag").contains(m.getName()), m.getName());
+        assertEquals(OgnlRuntime.getReadMethod(SameScoreGetters.class, "flag", new Class<?>[0]), m);
+    }
+
+    @SuppressWarnings("unused")
+    static class SameScoreSetters {
+        public void setFoo() {
+        }
+
+        public void setfoo() {
+        }
+    }
+
+    @Test
+    void test_Get_Write_Method_Same_Score_Without_Arguments() {
+        Method m = OgnlRuntime.getWriteMethod(SameScoreSetters.class, "foo");
+        assertNotNull(m);
+
+        assertTrue(Arrays.asList("setFoo", "setfoo").contains(m.getName()), m.getName());
+        assertEquals(OgnlRuntime.getWriteMethod(SameScoreSetters.class, "foo", new Class<?>[0]), m);
+    }
+
     @Test
     void test_Find_Method_Mixed_Boolean_Getters() {
         Method m = OgnlRuntime.getReadMethod(GetterMethods.class, "allowDisplay");
