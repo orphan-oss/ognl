@@ -1532,7 +1532,8 @@ public class OgnlRuntime {
                     } else {
                         int scoreCurr = 0;
                         int scoreOther = 0;
-                        for (int j = 0; j < argClasses.length; j++) {
+                        int argCount = argClasses == null ? 0 : argClasses.length;
+                        for (int j = 0; j < argCount; j++) {
                             Class<?> argClass = argClasses[j];
                             Class<?> mcClass = mm.mParameterTypes[j];
                             Class<?> moClass = mParameterTypes[j];

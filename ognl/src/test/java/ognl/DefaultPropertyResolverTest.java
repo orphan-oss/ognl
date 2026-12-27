@@ -33,6 +33,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -64,9 +65,11 @@ class DefaultPropertyResolverTest {
     }
 
     @Test
-    void failingLenientWriteLookupIsOmitted() throws Exception {
-        assertThrows(RuntimeException.class, () -> OgnlRuntime.getWriteMethod(NoArgSettersBean.class, "foo"));
-        assertEquals(List.of(), resolver.candidates(NoArgSettersBean.class, "foo", PropertyAccessKind.WRITE));
+    void tiedNoArgSettersGiveOneLenientCandidate() throws Exception {
+        Method lenient = OgnlRuntime.getWriteMethod(NoArgSettersBean.class, "foo");
+        assertNotNull(lenient);
+        assertEquals(List.of(PropertyCandidate.lenient(lenient)),
+                resolver.candidates(NoArgSettersBean.class, "foo", PropertyAccessKind.WRITE));
         NoArgSettersBean bean = new NoArgSettersBean();
         OgnlContext<?> ctx = PropertyResolutionFixtures.context(bean);
         assertFalse(OgnlRuntime.hasSetProperty(ctx, bean, "foo"));
